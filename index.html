@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My daily duas</title>
+<meta name="claude:search" content="A simple mobile checklist for daily duas and adhkar, with room to add your own. Morning, evening and before-sleep lists of duas are shown as cards; tap a card each time you say it and it slides off the screen until the list is done. Like a tasbih counter combined with a to-do list, with Arabic text, meanings, optional transliteration, hadith references and a choice of photo backgrounds in settings, and repeat counts.">
+<link rel="stylesheet" href="fonts.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f4c5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Duas">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4c5c,#082a33);--card:light-dark(#fffaf2,#123a44);--ink:light-dark(#1d2a2e,#eef4f2);--soft:light-dark(#5b6b6f,#a9bcbc);--on:#fffaf2;--acc:#c9ab72;--accInk:#2b2112;--line:color-mix(in srgb,var(--ink) 13%,transparent);transition:background-color .8s}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=day]{color-scheme:light}:root[data-mode=night]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,"IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;min-height:100vh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+html,body{overscroll-behavior:none}
+html{background:var(--bg)}
+body.has-bg{background:transparent}
+#bg{position:fixed;top:0;left:0;right:0;height:100vh;height:100lvh;z-index:-1;pointer-events:none;transform:translateZ(0);background:center/cover no-repeat;opacity:0;transition:opacity .9s cubic-bezier(.22,1,.36,1)}
+#bg::after{content:"";position:absolute;inset:0;background:linear-gradient(light-dark(rgba(0,0,0,.42),rgba(0,0,0,.6)),light-dark(rgba(0,0,0,.14),rgba(0,0,0,.42)) 38%,light-dark(rgba(0,0,0,.28),rgba(0,0,0,.55)))}
+#bg.on{opacity:1}
+body.has-bg .card{background:color-mix(in srgb,var(--card) 77%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.15);backdrop-filter:blur(14px) saturate(1.15)}
+body.has-bg h1,body.has-bg .note,body.has-bg #done{text-shadow:0 1px 12px rgba(0,0,0,.35)}
+body.has-bg .tabs button:not([aria-pressed=true]){background:rgba(0,0,0,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bgrow{border-top:1px solid var(--line);padding:12px 0 4px}
+.bgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:4px 2px 8px}
+.bgs button{width:100%;aspect-ratio:2/3;border-radius:16px;border:0;padding:0;background:var(--bg) center/cover;box-shadow:0 0 0 2px transparent;transition:box-shadow .35s cubic-bezier(.22,1,.36,1),transform .35s cubic-bezier(.22,1,.36,1);scroll-snap-align:start}
+.bgs .add{display:grid;place-items:center;background:var(--line);color:var(--soft)}
+.bgs .add svg{width:26px;height:26px}
+.bgs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc);transform:scale(.96)}
+#sheet,#ed,#pk{max-height:85vh;overflow-y:auto}
+#pk{max-height:62vh;padding-top:0}
+#pk .shead{position:sticky;top:0;z-index:1;background:var(--card);padding:26px 0 12px;margin:0}
+#pk .shead::before{content:"";position:absolute;top:12px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:5px;background:var(--line)}
+.bgnow{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 16px 4px 6px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:14px}
+.bgthumb{width:30px;height:30px;border-radius:50%;background:center/cover;flex:none;box-shadow:0 0 0 1.5px var(--card),0 0 0 3px var(--line)}
+.bgrow.row{padding:8px 0}
+.bk .row{border:0;min-height:0}
+.bkbtns{display:flex;gap:8px;margin-top:10px}
+.ghost{flex:1;min-height:42px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:14px;transition:background-color .35s,border-color .35s}
+.ghost[aria-expanded=true]{border-color:var(--acc)}
+#bkArea{margin-top:10px}
+#bkText{display:block;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:13px/1.4 ui-monospace,Menlo,monospace;resize:none;margin-bottom:8px;word-break:break-all}
+#bkGo{width:100%}
+.bkmsg{color:var(--soft);font-size:13px;margin:0 0 8px}
+#reset.sure{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:500}
+.togs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.tog{flex:1 1 auto;min-width:max-content;min-height:42px;padding:0 10px;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:var(--accInk);font-size:clamp(12.5px,3.7vw,14px);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .4s cubic-bezier(.22,1,.36,1),color .4s,border-color .4s,opacity .4s}
+.tog[aria-checked=false]{background:transparent;border-color:var(--line);color:var(--soft);font-weight:400;opacity:.7}
+.togs-blk{border-top:1px solid var(--line)}
+.credits{border-top:1px solid var(--line);margin-top:16px;padding-top:14px}
+.credits p{color:var(--soft);font-size:13px;line-height:1.5;margin:6px 0 0}
+.credits a{color:inherit}
+.reset{display:block;width:100%;min-height:48px;margin:14px 0 4px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font-size:15px;transition:background-color .4s cubic-bezier(.22,1,.36,1),color .4s,border-color .4s}
+.reset.sure{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:500}
+.sz{border-top:1px solid var(--line);padding:12px 0 6px}
+.sz label{display:flex;justify-content:space-between;align-items:baseline}
+.sz output{color:var(--soft);font-size:14px}
+.sz input{width:100%;height:44px;accent-color:var(--acc);margin:0;background:transparent}
+.sz .pv{margin:2px 0 4px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sz .pv.a{font-family:Uthmanic,Amiri,serif;direction:rtl;text-align:right;color:var(--ink);line-height:1.8}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.shead h2{margin:0!important}
+#done2,.done2{min-height:40px;padding:0 18px;border:0;border-radius:999px;background:var(--acc);color:var(--accInk);font-weight:500}
+.seg{display:flex;background:var(--line);border-radius:999px;padding:3px;gap:2px;flex:none}
+.seg button{min-height:38px;min-width:58px;border:0;border-radius:999px;background:transparent;color:var(--ink);font-size:14px;padding:0 12px;transition:background-color .4s cubic-bezier(.22,1,.36,1),color .4s}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accInk);font-weight:500}
+</style>
+<div id="bg"></div>
+<style>
+header{max-width:640px;margin:0 auto;padding:24px 16px 0;color:var(--on);position:relative}
+#gear{position:absolute;top:22px;inset-inline-end:12px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:var(--on);display:grid;place-items:center;opacity:.85;transition:opacity .3s,transform .6s cubic-bezier(.22,1,.36,1)}
+#gear:active{transform:rotate(40deg)}
+#gear svg{width:24px;height:24px}
+#sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.35);opacity:0;pointer-events:none;transition:opacity .5s cubic-bezier(.22,1,.36,1);z-index:10}
+#sheet,#ed,#pk{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--card);color:var(--ink);border-radius:24px 24px 0 0;padding:12px 20px calc(28px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .6s cubic-bezier(.22,1,.36,1);z-index:11;box-shadow:0 -8px 30px rgba(0,0,0,.2)}
+body.settings #sheetBg{opacity:1;pointer-events:auto}
+body.settings #sheet,body.editing #ed,body.picking #pk{transform:none}
+#pk{z-index:12}
+body.picking #sheet{opacity:.0;pointer-events:none;transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .4s}
+body.picking #sheetBg{opacity:.15}
+body.editing #sheetBg{opacity:1;pointer-events:auto}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+#sheet h2,#ed h2{font-size:20px;margin:0 0 12px;font-weight:700}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;border-top:1px solid var(--line)}
+.row span{display:block}.row small{color:var(--soft);font-size:13px}
+.sw{position:relative;width:52px;height:32px;flex:none;border:0;border-radius:999px;background:var(--line);transition:background .4s cubic-bezier(.22,1,.36,1)}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.sw[aria-checked=true]{background:var(--acc)}
+.sw[aria-checked=true]::after{transform:translateX(20px)}
+html[dir=rtl] .sw[aria-checked=true]::after{transform:translateX(-20px)}
+@font-face{font-family:"Uthmanic";src:url("fonts/uthmanic-hafs.woff2") format("woff2");font-display:swap;size-adjust:112%;unicode-range:U+0600-060B,U+060D-061A,U+061C-061E,U+0620-065F,U+066A-06EF,U+06FA-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FD3D,U+FD40-FDFF,U+FE70-FEFF}
+@font-face{font-family:"Uthmanic Ayah";src:url("fonts/uthmanic-hafs.woff2") format("woff2");font-display:swap;size-adjust:112%;unicode-range:U+0660-0669}
+@font-face{font-family:"Royalty Free";src:url("RoyaltyFree.ttf") format("truetype");font-display:swap}
+h1{font-family:"Royalty Free",Outfit,cursive;font-size:clamp(30px,9.4vw,52px);line-height:1.35;margin:0 0 2px;font-weight:400;padding-inline-end:44px;white-space:nowrap}
+html[lang=ar] h1{font-family:"Aref Ruqaa",Amiri,serif;font-weight:700;line-height:1.5}
+.tabs{display:flex;gap:8px;margin:18px 0 0}
+.tabs button{flex:1;min-height:44px;border-radius:999px;border:1.5px solid rgba(255,250,242,.4);background:transparent;color:var(--on);font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--on);color:#0f4c5c;border-color:var(--on)}
+.bar{height:8px;border-radius:8px;background:rgba(255,250,242,.2);overflow:hidden}
+#barBtn{display:block;width:100%;padding:20px 0;margin:0;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#barBtn .bar{transition:transform .25s cubic-bezier(.22,1,.36,1)}
+#barBtn.pulse .bar{transform:scaleY(1.6)}
+#fill{height:100%;width:0;background:var(--acc);border-radius:8px;transition:width .9s cubic-bezier(.22,1,.36,1)}
+</style>
+<header>
+  <button id="gear" aria-label="Settings" data-ta="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  <h1 id="title">Morning Remembrance</h1>
+  <div class="tabs" role="group" aria-label="Time of day">
+    <button id="t-morning" aria-pressed="true" data-t="tMorning">Morning</button>
+    <button id="t-evening" aria-pressed="false" data-t="tEvening">Evening</button>
+    <button id="t-sleep" aria-pressed="false" data-t="tSleep">Sleep</button>
+  </div>
+  <button id="barBtn" aria-label="Bring back the last closed dua" data-ta="bringBack"><div class="bar"><div id="fill"></div></div></button>
+</header>
+
+<style>
+main{max-width:640px;margin:0 auto;padding:0 16px 120px}
+.card{display:block;width:100%;text-align:start;background:var(--card);color:var(--ink);border:0;border-radius:20px;padding:20px 18px 16px;margin-bottom:14px;box-shadow:0 6px 20px rgba(0,0,0,.15);overflow:hidden;position:relative;transition:transform .5s cubic-bezier(.22,1,.36,1),box-shadow .5s cubic-bezier(.22,1,.36,1);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.card:active{transform:scale(.985);box-shadow:0 3px 12px rgba(0,0,0,.12);transition-duration:.18s}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--acc);opacity:0;pointer-events:none;transition:opacity .9s cubic-bezier(.22,1,.36,1)}
+.card.glow::after{opacity:.12;transition-duration:.12s}
+.count{display:inline-block;transition:opacity .25s ease,transform .35s cubic-bezier(.22,1,.36,1)}
+.count.tick{opacity:0;transform:translateY(-6px)}
+#list{transition:opacity .3s ease}
+#list.fade{opacity:0}
+.ar{font-family:Uthmanic,Amiri,serif;font-size:var(--arS,20px);line-height:1.9;direction:rtl;text-align:right;margin:0 0 10px;white-space:pre-line}
+.ar.mid{text-align:center;line-height:2.1}
+.tr{font-style:italic;color:var(--ink);opacity:.85;font-size:var(--enS,15px);margin:0 0 10px;white-space:pre-line}
+.sec{color:var(--on);font-size:18px;font-weight:500;line-height:1.3;margin:26px 4px 12px;overflow:hidden}
+.sec:first-child{margin-top:4px}
+body.has-bg .sec{text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.how{color:var(--soft);font-size:14px;line-height:1.5;margin:0 0 14px;padding:10px 12px;border-radius:12px;background:var(--line)}
+.en.solo{border:0;padding-top:0;color:var(--ink);font-size:calc(var(--enS,15px) + 1px)}
+.ref{color:var(--soft);font-size:13px;line-height:1.45;margin:8px 0 0;opacity:.85}
+.vir{color:var(--soft);font-size:calc(var(--enS,15px) - 1.5px);line-height:1.5;margin:10px 0 0;padding-inline-start:10px;border-inline-start:2px solid var(--acc)}
+.vir[dir=rtl]{font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;text-align:right;line-height:1.8}
+.togs.four{display:grid;grid-template-columns:1fr 1fr}
+@media (min-width:560px){.togs.four{grid-template-columns:repeat(4,auto)}}
+.en{color:var(--soft);font-size:var(--enS,15px);margin:0;border-top:1px solid var(--line);padding-top:10px;white-space:pre-line}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-size:14px;color:var(--soft)}
+.count{background:var(--acc);color:var(--accInk);font-weight:700;border-radius:999px;padding:3px 12px;font-size:15px}
+.note{color:var(--on);opacity:.7;font-size:13px;text-align:center;margin:4px 0 0}
+#done{display:none;text-align:center;color:var(--on);padding:48px 16px;animation:rise .9s cubic-bezier(.22,1,.36,1)}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+#done h2{font-size:32px;line-height:1.1;margin:0 0 8px}
+#done p{opacity:.85;margin:0 0 24px}
+.big{min-height:48px;padding:0 28px;border-radius:999px;border:0;background:var(--acc);color:var(--accInk);font-weight:700}
+</style>
+<main>
+  <div id="list"></div>
+  <section id="done">
+    <h2 data-t="allDone">All done</h2>
+    <p id="doneMsg" data-t="doneMsg">May Allah accept from you.</p>
+    <button class="big" id="again" data-t="again">Start this list again</button>
+  </section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,150%);background:#1d2a2e;color:#fff;border-radius:999px;padding:6px 6px 6px 18px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.3);transition:transform .5s cubic-bezier(.22,1,.36,1);white-space:nowrap}
+#toast.show{transform:translate(-50%,0)}
+#undo[hidden]{display:none}
+#undo{min-height:40px;border:0;border-radius:999px;background:var(--acc);color:var(--accInk);font-weight:700;padding:0 16px}
+</style>
+<style>
+#top{position:fixed;inset-inline-end:16px;bottom:calc(20px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:light-dark(rgba(20,30,35,.42),rgba(255,255,255,.16));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 4px 14px rgba(0,0,0,.18);opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1);z-index:5}
+#top.show{opacity:.75;transform:none;pointer-events:auto}
+#top.show:active{opacity:1;transform:scale(.94)}
+#top svg{width:20px;height:20px}
+body.settings #top,body.editing #top{opacity:0;pointer-events:none}
+</style>
+<button id="top" aria-label="Back to top" data-ta="top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+<div id="sheetBg"></div>
+<div id="sheet" role="dialog" aria-label="Settings" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="pager">
+  <div class="pg pg1">
+  <div class="shead"><h2 data-t="settings">Settings</h2><button id="done2" data-t="done">Done</button></div>
+  <section class="grp">
+    <h3 data-t="showOn">Show on cards</h3>
+    <div class="togs four" role="group" aria-label="Show on cards">
+      <button class="tog" id="enSwitch" role="switch" aria-checked="true" data-t="chipEn">Translation</button>
+      <button class="tog" id="trSwitch" role="switch" aria-checked="false" data-t="chipTr">Transliteration</button>
+      <button class="tog" id="refSwitch" role="switch" aria-checked="false" data-t="chipRef">References</button>
+      <button class="tog" id="virSwitch" role="switch" aria-checked="true" data-t="chipVir">Virtues</button>
+    </div>
+  </section>
+  <section class="grp">
+    <h3 data-t="textSize">Text size</h3>
+    <div class="pvcard">
+      <p class="pv a" id="arPv">سُبْحَانَ اللَّهِ وَبِحَمْدِهِ</p>
+      <p class="pv" id="enPv" dir="ltr">Glory be to Allah, and praise be to Him.</p>
+    </div>
+    <label class="sl"><span data-t="slAr">Arabic</span><input type="range" id="arSize" min="16" max="40" step="1" value="20" aria-label="Arabic text size"><output id="arOut"></output></label>
+    <label class="sl"><span data-t="slEn">English</span><input type="range" id="enSize" min="12" max="22" step="1" value="15" aria-label="English text size"><output id="enOut"></output></label>
+  </section>
+  <section class="grp">
+    <h3 data-t="look">Look</h3>
+    <div class="row"><span data-t="appearance">Appearance</span>
+      <div class="seg" id="mode" role="group" aria-label="Appearance"><button data-m="auto" data-t="auto">Auto</button><button data-m="day" data-t="day">Day</button><button data-m="night" data-t="night">Night</button></div></div>
+    <div class="row bgrow"><span data-t="background">Background</span>
+      <button id="bgOpen" class="bgnow" aria-label="Change background"><span class="bgthumb" id="bgThumb"></span><span data-t="change">Change</span></button></div>
+  </section>
+  <section class="grp" id="recRow">
+    <h3 data-t="whileRec">While reciting</h3>
+    <div class="togs" role="group" aria-label="While reciting">
+      <button class="tog" id="awakeSw" role="switch" aria-checked="true" data-t="chipAwake">Keep screen on</button>
+      <button class="tog" id="buzzSw" role="switch" aria-checked="true" data-t="chipBuzz">Vibrate on tap</button>
+    </div>
+  </section>
+  <section class="grp">
+    <div class="row"><span data-t="language">Language</span>
+      <div class="seg" id="lang" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="ar">العربية</button></div></div>
+  </section>
+  <button id="moreOpen" class="morerow"><span data-t="more">Backup, reset &amp; credits</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div class="pg pg2" inert>
+  <div class="shead"><button id="moreBack" class="back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-t="settings">Settings</span></button></div>
+  <section class="grp bk">
+    <h3 data-t="backup">Backup</h3>
+    <p class="note" data-t="backupDesc">Your own duas, photo and settings, to move to a new phone</p>
+    <div class="bkbtns"><button id="bkCopy" class="ghost" data-t="bkCopy">Copy backup</button><button id="bkOpen" class="ghost" aria-expanded="false" data-t="bkRestore">Restore</button></div>
+    <div id="bkArea" hidden>
+      <p class="bkmsg" id="bkMsg"></p>
+      <textarea id="bkText" rows="3" dir="ltr" spellcheck="false"></textarea>
+      <button id="bkGo" class="done2" data-t="bkGo">Restore from this backup</button>
+    </div>
+  </section>
+  <section class="grp">
+    <h3 data-t="credits">Credits</h3>
+    <div class="credits">
+    <p data-th="cr1">Duas from Hisn al-Muslim by Saʿīd ibn ʿAlī ibn Wahf al-Qaḥṭānī: morning and evening (75–98) and before sleep (99–115). References from <em>Fortress of the Muslim</em>.</p>
+    <p data-th="cr2">Qur'an translation: Sahih International, via <a href="https://tanzil.net/trans/">Tanzil.net</a>. Other English translations written for this app.</p>
+    <p data-th="cr3">Title font "Royalty Free" by Khurasan. Background photos from Unsplash.</p>
+    </div>
+  </section>
+  <button id="reset" class="reset" data-t="reset">Restore default settings</button>
+  </div>
+  </div>
+</div>
+<style>
+.addDua{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin:6px 0 14px;border:1.5px dashed color-mix(in srgb,var(--on) 45%,transparent);border-radius:20px;background:transparent;color:var(--on);font-size:15px;transition:background-color .4s}
+.addDua:active{background:color-mix(in srgb,var(--on) 12%,transparent)}
+.addDua svg{width:20px;height:20px}
+.restoreList{display:block;margin:4px auto 14px;min-height:44px;padding:0 22px;border-radius:999px;border:0;background:transparent;color:color-mix(in srgb,var(--on) 80%,transparent);font-size:14px;transition:background-color .35s,color .35s}
+.restoreList.sure{background:var(--acc);color:var(--accInk);font-weight:500}
+body.has-bg .restoreList{text-shadow:0 1px 10px rgba(0,0,0,.4)}
+body.has-bg .restoreList.sure{text-shadow:none}
+body.has-bg .addDua{background:rgba(0,0,0,.16);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.edit{color:var(--acc);font-weight:500;padding:6px 4px;margin:-6px -4px}
+.fld{display:block;margin:0 0 14px;font-size:15px}
+.fld small{color:var(--soft);font-size:13px}
+.fld textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;resize:vertical}
+.fld textarea:focus,.step input:focus{outline:none;border-color:var(--acc)}
+#edAr{font:22px/1.8 Uthmanic,Amiri,serif}
+.vm{font-family:"Uthmanic Ayah",Amiri,serif;margin:0 .12em}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;height:44px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font-size:22px;line-height:1}
+.step input{width:72px;height:44px;text-align:center;border:1.5px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font:16px Outfit,system-ui,sans-serif}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chips button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-size:14px;transition:background-color .35s,border-color .35s,color .35s}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:500}
+.edblk{border-top:1px solid var(--line);padding:12px 0}
+.edErr{color:#c4473a;font-size:14px;min-height:0;margin:4px 0 0}
+/* Simplified settings */
+#sheet .pager{display:grid;overflow:hidden}
+#sheet .pg{grid-area:1/1;transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s}
+#sheet .pg2{transform:translateX(104%);opacity:0}
+#sheet.more .pg1{transform:translateX(-30%);opacity:0;pointer-events:none}
+#sheet.more .pg2{transform:none;opacity:1}
+[dir=rtl] #sheet .pg2{transform:translateX(-104%)}
+[dir=rtl] #sheet.more .pg1{transform:translateX(30%)}
+[dir=rtl] #sheet.more .pg2{transform:none}
+[dir=rtl] .morerow svg,[dir=rtl] .back svg{transform:scaleX(-1)}
+#sheet .shead{min-height:48px}
+#done2{min-height:34px;padding:0 14px;font-size:14px}
+.grp{border-top:1px solid var(--line);padding:14px 0 12px}
+.grp h3{margin:0 0 10px;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--soft)}
+[dir=rtl] .grp h3{letter-spacing:0;font-size:13px}
+.grp .row{border-top:0;min-height:48px}
+.grp .togs{margin:0}
+.pvcard{border:1px solid var(--line);border-radius:16px;padding:12px 14px 10px;margin-bottom:8px}
+.pvcard .pv{margin:0;overflow:hidden}
+.pvcard .pv.a{font-family:Uthmanic,Amiri,serif;direction:rtl;text-align:center;color:var(--ink);line-height:1.9}
+.pvcard .pv:not(.a){color:var(--soft);text-align:center;margin-top:2px;line-height:1.45}
+.sl{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;gap:8px;min-height:44px}
+.sl input{width:100%;height:40px;accent-color:var(--acc);margin:0;background:transparent}
+.sl output{color:var(--soft);font-size:13px;text-align:end}
+.morerow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:54px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:15px;padding:0}
+.morerow svg,.back svg{width:20px;height:20px;color:var(--soft)}
+.back{display:flex;align-items:center;gap:4px;border:0;background:none;color:var(--ink);font-size:20px;font-weight:600;padding:0;margin-inline-start:-4px}
+.back svg{width:24px;height:24px;color:var(--ink)}
+.note{color:var(--soft);font-size:13px;margin:-4px 0 10px;text-align:start}
+.grp .credits{border:0;margin:0;padding:0}
+.grp .credits p:first-child{margin-top:0}
+#sheet .reset{width:auto;min-height:44px;margin:4px auto 8px;padding:0 18px;border:0;color:var(--soft);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+#sheet .reset.sure{text-decoration:none}
+/* Landscape phones: same app, just a more compact header and taller sheets */
+@media (orientation:landscape) and (max-height:540px){
+  header{padding-top:8px;padding-bottom:0}
+  h1{font-size:34px;line-height:1.3}
+  #gear{top:6px}
+  .tabs{margin:6px 0 0}
+  #barBtn{padding:12px 0}
+  .tabs button{min-height:38px}
+  main{padding-top:0}
+  #sheet,#ed,#pk{max-height:calc(100dvh - 12px)}
+  .bgs{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+}
+</style>
+<div id="ed" role="dialog" aria-label="Your dua" aria-hidden="true">
+  <div class="grab"></div>
+  <div class="shead"><h2 id="edTitle">Add your own dua</h2><button id="edSave" class="done2" data-t="save">Save</button></div>
+  <label class="fld"><span data-t="fArabic">Arabic</span><textarea id="edAr" dir="rtl" rows="3"></textarea></label>
+  <label class="fld"><span data-t="fTr">Transliteration</span> <small data-t="optional">(optional)</small><textarea id="edTr" rows="2" dir="ltr"></textarea></label>
+  <label class="fld"><span data-t="fEn">Translation or meaning</span><textarea id="edEn" rows="3" dir="auto"></textarea></label>
+  <div class="edblk row"><div><span data-t="times">How many times</span></div>
+    <div class="step"><button id="edMinus" aria-label="Fewer">−</button><input id="edN" type="number" inputmode="numeric" min="1" max="1000" value="1" aria-label="How many times"><button id="edPlus" aria-label="More">+</button></div></div>
+  <div class="edblk"><span data-t="showIn">Show in</span>
+    <div class="chips" id="edLists"><button data-l="morning" data-t="tMorning">Morning</button><button data-l="evening" data-t="tEvening">Evening</button><button data-l="sleep" data-t="tSleep">Sleep</button></div></div>
+  <p class="edErr" id="edErr" role="alert"></p>
+  <button id="edDel" class="reset">Delete this dua</button>
+  <button id="edCancel" class="reset" data-t="cancel">Cancel</button>
+</div>
+<div id="pk" role="dialog" aria-label="Background" aria-hidden="true">
+  <div class="shead"><h2 data-t="background">Background</h2><button id="pkDone" class="done2" data-t="done">Done</button></div>
+  <div class="bgs" id="bgs" role="group" aria-label="Background"></div>
+</div>
+<div id="toast" role="status"><span id="toastMsg">Done</span><button id="undo" data-t="undo">Undo</button></div>
+
+<script>
+{
+// ===== Duas: Hisn al-Muslim, section 27 (morning & evening), entries 75–98, in order =====
+// when: "both", "m" (morning only) or "e" (evening only). times = how many times to say it.
+// For duas with a morning and an evening wording, use m:{ar,tr,en} and e:{ar,tr,en}.
+const ENTRIES = [
+  {n:75, center:true, ref:"Al-Ḥākim (1/562); al-Albānī declared it authentic (ṣaḥīḥ) in Ṣaḥīḥ al-Targhīb wa al-Tarhīb (#655, 1/273), and attributed it to al-Nasāʾī in ʿAmal al-Yawm wa al-Laylah (#960) and al-Ṭabarānī in al-Muʿjam al-Kabīr (#541), whose chain he called reliable (jayyid).", when:"both", times:1,
+   ar:"اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+   tr:"Allahu la ilaha illa huwal-hayyul-qayyum, la ta'khudhuhu sinatun wa la nawm, lahu ma fis-samawati wa ma fil-ard, man dhal-ladhi yashfa'u 'indahu illa bi-idhnih, ya'lamu ma bayna aydihim wa ma khalfahum, wa la yuhituna bi-shay'in min 'ilmihi illa bima sha', wasi'a kursiyyuhus-samawati wal-ard, wa la ya'uduhu hifzuhuma, wa huwal-'aliyyul-'azim.",
+   en:"Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep. To Him belongs whatever is in the heavens and whatever is on the earth. Who is it that can intercede with Him except by His permission? He knows what is [presently] before them and what will be after them, and they encompass not a thing of His knowledge except for what He wills. His Kursi extends over the heavens and the earth, and their preservation tires Him not. And He is the Most High, the Most Great. (Ayat al-Kursi, Al-Baqarah 2:255)"},
+
+  {n:76, ref:"Abū Dāwūd (#5082, 4/322) and al-Tirmidhī (#3575, 5/567); see Ṣaḥīḥ al-Tirmidhī (3/182).", when:"both", times:3, center:true,
+   ar:"بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ هُوَ اللَّهُ أَحَدٌ ﴿١﴾ اللَّهُ الصَّمَدُ ﴿٢﴾ لَمْ يَلِدْ وَلَمْ يُولَدْ ﴿٣﴾ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ ﴿٤﴾\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ﴿١﴾ مِن شَرِّ مَا خَلَقَ ﴿٢﴾ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ﴿٣﴾ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ﴿٤﴾ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ ﴿٥﴾\n\nبِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ﴿١﴾ مَلِكِ النَّاسِ ﴿٢﴾ إِلَٰهِ النَّاسِ ﴿٣﴾ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ﴿٤﴾ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ﴿٥﴾ مِنَ الْجِنَّةِ وَالنَّاسِ ﴿٦﴾",
+   tr:"Bismillahir-rahmanir-rahim. Qul huwallahu ahad, Allahus-samad, lam yalid wa lam yulad, wa lam yakul-lahu kufuwan ahad.\n\nBismillahir-rahmanir-rahim. Qul a'udhu bi-rabbil-falaq, min sharri ma khalaq, wa min sharri ghasiqin idha waqab, wa min sharrin-naffathati fil-'uqad, wa min sharri hasidin idha hasad.\n\nBismillahir-rahmanir-rahim. Qul a'udhu bi-rabbin-nas, malikin-nas, ilahin-nas, min sharril-waswasil-khannas, alladhi yuwaswisu fi sudurin-nas, minal-jinnati wan-nas.",
+   en:"Al-Ikhlas: In the name of Allah, the Entirely Merciful, the Especially Merciful. Say, \"He is Allah, [who is] One (1) Allah, the Eternal Refuge (2) He neither begets nor is born (3) Nor is there to Him any equivalent\" (4)\n\nAl-Falaq: In the name of Allah, the Entirely Merciful, the Especially Merciful. Say, \"I seek refuge in the Lord of daybreak (1) From the evil of that which He created (2) And from the evil of darkness when it settles (3) And from the evil of the blowers in knots (4) And from the evil of an envier when he envies\" (5)\n\nAn-Nas: In the name of Allah, the Entirely Merciful, the Especially Merciful. Say, \"I seek refuge in the Lord of mankind (1) The Sovereign of mankind (2) The God of mankind (3) From the evil of the retreating whisperer (4) Who whispers [evil] into the breasts of mankind (5) From among the jinn and mankind\" (6)"},
+
+  {n:77, ref:"Muslim (#2723, 4/2088).", when:"both", times:1,
+   m:{ar:"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      tr:"Asbahna wa asbahal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. Rabbi as'aluka khayra ma fi hadhal-yawmi wa khayra ma ba'dah, wa a'udhu bika min sharri ma fi hadhal-yawmi wa sharri ma ba'dah. Rabbi a'udhu bika minal-kasali wa su'il-kibar. Rabbi a'udhu bika min 'adhabin fin-nari wa 'adhabin fil-qabr.",
+      en:"We have reached the morning, and with it all sovereignty belongs to Allah. Praise be to Allah. There is no god but Allah alone, without partner; His is the sovereignty and His is the praise, and He has power over everything. My Lord, I ask You for the good of this day and the good that comes after it, and I seek Your protection from the evil of this day and the evil that comes after it. My Lord, I seek Your protection from laziness and the miseries of old age. My Lord, I seek Your protection from punishment in the Fire and punishment in the grave."},
+   e:{ar:"أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَٰذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَٰذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ",
+      tr:"Amsayna wa amsal-mulku lillah, wal-hamdu lillah, la ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamdu wa huwa 'ala kulli shay'in qadir. Rabbi as'aluka khayra ma fi hadhihil-laylati wa khayra ma ba'daha, wa a'udhu bika min sharri ma fi hadhihil-laylati wa sharri ma ba'daha. Rabbi a'udhu bika minal-kasali wa su'il-kibar. Rabbi a'udhu bika min 'adhabin fin-nari wa 'adhabin fil-qabr.",
+      en:"We have reached the evening, and with it all sovereignty belongs to Allah. Praise be to Allah. There is no god but Allah alone, without partner; His is the sovereignty and His is the praise, and He has power over everything. My Lord, I ask You for the good of this night and the good that comes after it, and I seek Your protection from the evil of this night and the evil that comes after it. My Lord, I seek Your protection from laziness and the miseries of old age. My Lord, I seek Your protection from punishment in the Fire and punishment in the grave."}},
+
+  {n:78, ref:"Al-Tirmidhī (#3391, 5/466); see Ṣaḥīḥ al-Tirmidhī (3/142).", when:"both", times:1,
+   m:{ar:"اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ",
+      tr:"Allahumma bika asbahna, wa bika amsayna, wa bika nahya, wa bika namutu, wa ilaykan-nushur.",
+      en:"O Allah, by You we reach the morning and by You we reach the evening, by You we live and by You we die, and to You is the rising again."},
+   e:{ar:"اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ",
+      tr:"Allahumma bika amsayna, wa bika asbahna, wa bika nahya, wa bika namutu, wa ilaykal-masir.",
+      en:"O Allah, by You we reach the evening and by You we reach the morning, by You we live and by You we die, and to You is the final return."}},
+
+  {n:79, ref:"Al-Bukhārī (#6306, 7/150).", when:"both", times:1,
+   ar:"اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي، فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+   tr:"Allahumma anta rabbi la ilaha illa ant, khalaqtani wa ana 'abduk, wa ana 'ala 'ahdika wa wa'dika mastata't, a'udhu bika min sharri ma sana't, abu'u laka bi-ni'matika 'alayy, wa abu'u bi-dhanbi, faghfir li fa-innahu la yaghfirudh-dhunuba illa ant.",
+   en:"O Allah, You are my Lord; there is no god but You. You created me and I am Your servant, and I keep to my covenant and promise to You as best I can. I seek Your protection from the evil I have done. I acknowledge Your favour upon me, and I acknowledge my sin, so forgive me, for none forgives sins but You. (Sayyid al-Istighfar)"},
+
+  {n:80, ref:"Abū Dāwūd (#5069, 4/317), al-Bukhārī in al-Adab al-Mufrad (#1201), al-Nasāʾī in ʿAmal al-Yawm wa al-Laylah (#9), and Ibn al-Sunnī (#70). Chains in al-Nasāʾī and Abū Dāwūd declared good (ḥasan) by Shaykh Ibn Bāz in Tuḥfah al-Akhyār (p. 23).", when:"both", times:4,
+   m:{ar:"اللَّهُمَّ إِنِّي أَصْبَحْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+      tr:"Allahumma inni asbahtu ush-hiduk, wa ush-hidu hamalata 'arshik, wa mala'ikatak, wa jami'a khalqik, annaka antallahu la ilaha illa anta wahdaka la sharika lak, wa anna Muhammadan 'abduka wa rasuluk.",
+      en:"O Allah, this morning I call on You, the bearers of Your Throne, Your angels and all Your creation to witness that You are Allah; there is no god but You alone, without partner, and that Muhammad is Your servant and Your Messenger."},
+   e:{ar:"اللَّهُمَّ إِنِّي أَمْسَيْتُ أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ",
+      tr:"Allahumma inni amsaytu ush-hiduk, wa ush-hidu hamalata 'arshik, wa mala'ikatak, wa jami'a khalqik, annaka antallahu la ilaha illa anta wahdaka la sharika lak, wa anna Muhammadan 'abduka wa rasuluk.",
+      en:"O Allah, this evening I call on You, the bearers of Your Throne, Your angels and all Your creation to witness that You are Allah; there is no god but You alone, without partner, and that Muhammad is Your servant and Your Messenger."}},
+
+  {n:81, ref:"Abū Dāwūd (#5073, 4/318), al-Nasāʾī in ʿAmal al-Yawm wa al-Laylah (#7), Ibn al-Sunnī (#41), and Ibn Ḥibbān in Mawārid (#2361). Chain declared good (ḥasan) by Shaykh Ibn Bāz in Tuḥfah al-Akhyār (p. 24).", when:"both", times:1,
+   m:{ar:"اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+      tr:"Allahumma ma asbaha bi min ni'matin aw bi-ahadin min khalqika fa-minka wahdaka la sharika lak, fa-lakal-hamdu wa lakash-shukr.",
+      en:"O Allah, whatever blessing I or any of Your creation have this morning comes from You alone, without partner. So to You belong all praise and all thanks."},
+   e:{ar:"اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ",
+      tr:"Allahumma ma amsa bi min ni'matin aw bi-ahadin min khalqika fa-minka wahdaka la sharika lak, fa-lakal-hamdu wa lakash-shukr.",
+      en:"O Allah, whatever blessing I or any of Your creation have this evening comes from You alone, without partner. So to You belong all praise and all thanks."}},
+
+  {n:82, ref:"Abū Dāwūd (#5090, 4/324), Aḥmad (5/42), al-Nasāʾī in ʿAmal al-Yawm wa al-Laylah (#22), Ibn al-Sunnī (#69), and al-Bukhārī in al-Adab al-Mufrad. Chain declared good (ḥasan) by Shaykh Ibn Bāz in Tuḥfah al-Akhyār (p. 26).", when:"both", times:3,
+   ar:"اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَٰهَ إِلَّا أَنْتَ",
+   tr:"Allahumma 'afini fi badani, Allahumma 'afini fi sam'i, Allahumma 'afini fi basari, la ilaha illa ant. Allahumma inni a'udhu bika minal-kufri wal-faqr, wa a'udhu bika min 'adhabil-qabr, la ilaha illa ant.",
+   en:"O Allah, grant me well-being in my body. O Allah, grant me well-being in my hearing. O Allah, grant me well-being in my sight. There is no god but You. O Allah, I seek Your protection from disbelief and poverty, and I seek Your protection from the punishment of the grave. There is no god but You."},
+
+  {n:83, ref:"Ibn al-Sunnī (#71), attributed to the Prophet; Abū Dāwūd (#5081, 4/321), attributed to a Companion. Shuʿayb and ʿAbd al-Qādir al-Arnāʾūṭ declared the latter's chain sound (ṣaḥīḥ); see Zād al-Maʿād (2/376).", when:"both", times:7,
+   ar:"حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+   tr:"Hasbiyallahu la ilaha illa huw, 'alayhi tawakkalt, wa huwa rabbul-'arshil-'azim.",
+   en:"Allah is enough for me; there is no god but Him. I have put my trust in Him, and He is Lord of the Mighty Throne."},
+
+  {n:84, ref:"Abū Dāwūd (#5074) and Ibn Mājah (#3871); see Ṣaḥīḥ Ibn Mājah (2/332).", when:"both", times:1,
+   ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي",
+   tr:"Allahumma inni as'alukal-'afwa wal-'afiyata fid-dunya wal-akhirah. Allahumma inni as'alukal-'afwa wal-'afiyata fi dini wa dunyaya wa ahli wa mali. Allahummastur 'awrati, wa amin raw'ati. Allahummahfazni min bayni yadayya, wa min khalfi, wa 'an yamini, wa 'an shimali, wa min fawqi, wa a'udhu bi-'azamatika an ughtala min tahti.",
+   en:"O Allah, I ask You for pardon and well-being in this world and the next. O Allah, I ask You for pardon and well-being in my faith, my worldly life, my family and my wealth. O Allah, cover my faults and calm my fears. O Allah, guard me from in front of me and behind me, from my right and my left, and from above me, and I seek protection in Your greatness from being taken unawares from beneath me."},
+
+  {n:85, ref:"Al-Tirmidhī (#3392); al-Albānī declared it authentic (ṣaḥīḥ) in Ṣaḥīḥ al-Tirmidhī. See also Abū Dāwūd (#5083, 4/317).", when:"both", times:1,
+   ar:"اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَىٰ نَفْسِي سُوءًا، أَوْ أَجُرَّهُ إِلَىٰ مُسْلِمٍ",
+   tr:"Allahumma 'alimal-ghaybi wash-shahadah, fatiras-samawati wal-ard, rabba kulli shay'in wa malikah, ash-hadu an la ilaha illa ant, a'udhu bika min sharri nafsi, wa min sharrish-shaytani wa shirkih, wa an aqtarifa 'ala nafsi su'an, aw ajurrahu ila muslim.",
+   en:"O Allah, Knower of the unseen and the seen, Originator of the heavens and the earth, Lord and Owner of everything: I bear witness that there is no god but You. I seek Your protection from the evil of my own self, from the evil of Satan and his call to associate partners with You, and from bringing harm upon myself or causing it to another Muslim."},
+
+  {n:86, ref:"Abū Dāwūd (#5088, #5089, 4/323), al-Tirmidhī (#3388, 5/465), Ibn Mājah (#3869), and Aḥmad (1/72); see Ṣaḥīḥ Ibn Mājah (2/332). Chain declared good (ḥasan) by Shaykh Ibn Bāz in Tuḥfah al-Akhyār (p. 39).", when:"both", times:3,
+   ar:"بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ، وَهُوَ السَّمِيعُ الْعَلِيمُ",
+   tr:"Bismillahil-ladhi la yadurru ma'asmihi shay'un fil-ardi wa la fis-sama', wa huwas-sami'ul-'alim.",
+   en:"In the name of Allah, with whose name nothing on earth or in the heavens can cause harm, and He is the All-Hearing, the All-Knowing."},
+
+  {n:87, ref:"Aḥmad (4/337), al-Nasāʾī in ʿAmal al-Yawm wa al-Laylah (#4), Ibn al-Sunnī (#68), Abū Dāwūd (#5072, 4/318), and al-Tirmidhī (#3389, 5/465). Chain declared good (ḥasan) in Tuḥfah al-Akhyār (#39).", when:"both", times:3,
+   ar:"رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
+   tr:"Raditu billahi rabba, wa bil-islami dina, wa bi-Muhammadin sallallahu 'alayhi wa sallama nabiyya.",
+   en:"I am content with Allah as my Lord, with Islam as my religion, and with Muhammad (peace and blessings be upon him) as my Prophet."},
+
+  {n:88, ref:"Al-Ḥākim (1/545), who declared it authentic (ṣaḥīḥ), and al-Dhahabī agreed; see Ṣaḥīḥ al-Targhīb wa al-Tarhīb (#654, 1/273).", when:"both", times:1,
+   ar:"يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَىٰ نَفْسِي طَرْفَةَ عَيْنٍ",
+   tr:"Ya hayyu ya qayyum, bi-rahmatika astaghith, aslih li sha'ni kullah, wa la takilni ila nafsi tarfata 'ayn.",
+   en:"O Ever-Living, O Sustainer of all, I call on Your mercy for help. Set right all my affairs, and do not leave me to myself even for the blink of an eye."},
+
+  {n:89, ref:"Abū Dāwūd (#5084, 4/322). Chain declared good (ḥasan) by Shuʿayb and ʿAbd al-Qādir al-Arnāʾūṭ in Zād al-Maʿād (2/273).", when:"both", times:1,
+   m:{ar:"أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَٰذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ",
+      tr:"Asbahna wa asbahal-mulku lillahi rabbil-'alamin. Allahumma inni as'aluka khayra hadhal-yawm: fathahu, wa nasrahu, wa nurahu, wa barakatahu, wa hudahu, wa a'udhu bika min sharri ma fihi wa sharri ma ba'dah.",
+      en:"We have reached the morning, and with it all sovereignty belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of this day: its openings, its help, its light, its blessing and its guidance. And I seek Your protection from the evil in it and the evil that comes after it."},
+   e:{ar:"أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَٰذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا",
+      tr:"Amsayna wa amsal-mulku lillahi rabbil-'alamin. Allahumma inni as'aluka khayra hadhihil-laylah: fathaha, wa nasraha, wa nuraha, wa barakataha, wa hudaha, wa a'udhu bika min sharri ma fiha wa sharri ma ba'daha.",
+      en:"We have reached the evening, and with it all sovereignty belongs to Allah, Lord of the worlds. O Allah, I ask You for the good of this night: its openings, its help, its light, its blessing and its guidance. And I seek Your protection from the evil in it and the evil that comes after it."}},
+
+  {n:90, ref:"Aḥmad (3/406, 407) and Ibn al-Sunnī in ʿAmal al-Yawm wa al-Laylah (#34); see Ṣaḥīḥ al-Jāmiʿ (#4674, 4/209).", when:"both", times:1,
+   m:{ar:"أَصْبَحْنَا عَلَىٰ فِطْرَةِ الْإِسْلَامِ، وَعَلَىٰ كَلِمَةِ الْإِخْلَاصِ، وَعَلَىٰ دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَعَلَىٰ مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفًا مُسْلِمًا، وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+      tr:"Asbahna 'ala fitratil-islam, wa 'ala kalimatil-ikhlas, wa 'ala dini nabiyyina Muhammadin sallallahu 'alayhi wa sallam, wa 'ala millati abina Ibrahima hanifan musliman, wa ma kana minal-mushrikin.",
+      en:"We have reached the morning upon the natural way of Islam, upon the word of pure devotion, upon the religion of our Prophet Muhammad (peace and blessings be upon him), and upon the way of our father Ibrahim, who was upright and submitted to Allah, and was not one of those who associate partners with Him."},
+   e:{ar:"أَمْسَيْنَا عَلَىٰ فِطْرَةِ الْإِسْلَامِ، وَعَلَىٰ كَلِمَةِ الْإِخْلَاصِ، وَعَلَىٰ دِينِ نَبِيِّنَا مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، وَعَلَىٰ مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفًا مُسْلِمًا، وَمَا كَانَ مِنَ الْمُشْرِكِينَ",
+      tr:"Amsayna 'ala fitratil-islam, wa 'ala kalimatil-ikhlas, wa 'ala dini nabiyyina Muhammadin sallallahu 'alayhi wa sallam, wa 'ala millati abina Ibrahima hanifan musliman, wa ma kana minal-mushrikin.",
+      en:"We have reached the evening upon the natural way of Islam, upon the word of pure devotion, upon the religion of our Prophet Muhammad (peace and blessings be upon him), and upon the way of our father Ibrahim, who was upright and submitted to Allah, and was not one of those who associate partners with Him."}},
+
+  {n:91, ref:"Muslim (#2723, 4/2071).", when:"both", times:100,
+   ar:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ",
+   tr:"Subhanallahi wa bi-hamdih.",
+   en:"Glory be to Allah, and praise be to Him."},
+
+  {n:92, ref:"10 times: al-Nasāʾī in ʿAmal al-Yawm wa al-Laylah (#24), from Abū Ayyūb al-Anṣārī; see Ṣaḥīḥ al-Targhīb wa al-Tarhīb (#650, 1/272) and Tuḥfah al-Akhyār (p. 55). Once: Abū Dāwūd (#5077, 4/319), Ibn Mājah (#3867), and Aḥmad (4/60); see Ṣaḥīḥ al-Targhīb wa al-Tarhīb (1/270), Ṣaḥīḥ Abī Dāwūd (3/957), Ṣaḥīḥ Ibn Mājah (2/331), and Zād al-Maʿād (2/377).", when:"both", times:10,
+   ar:"لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+   tr:"La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa 'ala kulli shay'in qadir.",
+   en:"There is no god but Allah alone, without partner. His is the sovereignty and His is the praise, and He has power over everything."},
+
+  {n:93, ref:"Fatḥ al-Bārī (#3293, 4/95) and Muslim (#2691, 4/2071).", when:"m", times:100,
+   ar:"لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ",
+   tr:"La ilaha illallahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa 'ala kulli shay'in qadir.",
+   en:"There is no god but Allah alone, without partner. His is the sovereignty and His is the praise, and He has power over everything."},
+
+  {n:94, ref:"Muslim (#2726, 4/2090).", when:"m", times:3,
+   ar:"سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ",
+   tr:"Subhanallahi wa bi-hamdih, 'adada khalqih, wa rida nafsih, wa zinata 'arshih, wa midada kalimatih.",
+   en:"Glory be to Allah, and praise be to Him, as many times as the number of His creation, as much as pleases Him, as heavy as His Throne, and as endless as the ink of His words."},
+
+  {n:95, ref:"Ibn Mājah (#925) and Ibn al-Sunnī in ʿAmal al-Yawm wa al-Laylah (#54). Chain declared good (ḥasan) by ʿAbd al-Qādir and Shuʿayb al-Arnāʾūṭ in Zād al-Maʿād (2/375).", when:"m", times:1,
+   ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا",
+   tr:"Allahumma inni as'aluka 'ilman nafi'a, wa rizqan tayyiba, wa 'amalan mutaqabbala.",
+   en:"O Allah, I ask You for knowledge that benefits, provision that is good and pure, and deeds that are accepted."},
+
+  {n:96, ref:"Fatḥ al-Bārī (#6307, 11/101) and Muslim (#2702, 4/2075).", when:"both", times:100,
+   ar:"أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ",
+   tr:"Astaghfirullaha wa atubu ilayh.",
+   en:"I ask Allah's forgiveness and I turn to Him in repentance."},
+
+  {n:97, ref:"Aḥmad (2/290), al-Nasāʾī in ʿAmal al-Yawm wa al-Laylah (#590), and Ibn al-Sunnī (#68); see Ṣaḥīḥ al-Tirmidhī (3/187), Ṣaḥīḥ Ibn Mājah (2/266), and Tuḥfah al-Akhyār (p. 45).", when:"e", times:3,
+   ar:"أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+   tr:"A'udhu bi-kalimatillahit-tammati min sharri ma khalaq.",
+   en:"I seek protection in the perfect words of Allah from the harm of what He has created."},
+
+  {n:98, ref:"Al-Ṭabarānī, with two chains, one of them reliable (jayyid); see Majmaʿ al-Zawāʾid (10/120) and Ṣaḥīḥ al-Targhīb wa al-Tarhīb (#656, 1/273).", when:"both", times:10,
+   ar:"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَىٰ نَبِيِّنَا مُحَمَّدٍ",
+   tr:"Allahumma salli wa sallim 'ala nabiyyina Muhammad.",
+   en:"O Allah, send blessings and peace upon our Prophet Muhammad."}
+];
+
+const pick = (d, k) => Object.assign({ n: d.n, times: d.times, center: d.center, ref: d.ref, vir: d.vir }, d[k] || { ar: d.ar, tr: d.tr, en: d.en });
+const SLEEP = [
+ {
+  "h": "Before sleeping"
+ },
+ {
+  "n": 99,
+  "from": 76,
+  "times": 3,
+  "note": "Cup your hands together, blow gently into them and recite these three surahs. Then wipe your hands over as much of your body as you can reach, starting with your head, face and the front of your body. Do this 3 times.",
+  "noteAr": "اجمع كفّيك ثم انفث فيهما واقرأ هذه السور الثلاث، ثم امسح بهما ما استطعت من جسدك، مبتدئًا برأسك ووجهك وما أقبل من جسدك. افعل ذلك ثلاث مرات.",
+  "ref": "Fatḥ al-Bārī (#5017, 9/62) and Muslim (#2192, 4/1723)."
+ },
+ {
+  "n": 100,
+  "times": 1,
+  "ar": "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+  "kursi": true,
+  "center": true,
+  "ref": "Fatḥ al-Bārī (#2311, 4/487)."
+ },
+ {
+  "n": 101,
+  "times": 1,
+  "ar": "آمَنَ الرَّسُولُ بِمَا أُنزِلَ إِلَيْهِ مِن رَّبِّهِ وَالْمُؤْمِنُونَ ۚ كُلٌّ آمَنَ بِاللَّهِ وَمَلَائِكَتِهِ وَكُتُبِهِ وَرُسُلِهِ لَا نُفَرِّقُ بَيْنَ أَحَدٍ مِّن رُّسُلِهِ ۚ وَقَالُوا سَمِعْنَا وَأَطَعْنَا ۖ غُفْرَانَكَ رَبَّنَا وَإِلَيْكَ الْمَصِيرُ ﴿٢٨٥﴾ لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا ۚ لَهَا مَا كَسَبَتْ وَعَلَيْهَا مَا اكْتَسَبَتْ ۗ رَبَّنَا لَا تُؤَاخِذْنَا إِن نَّسِينَا أَوْ أَخْطَأْنَا ۚ رَبَّنَا وَلَا تَحْمِلْ عَلَيْنَا إِصْرًا كَمَا حَمَلْتَهُ عَلَى الَّذِينَ مِن قَبْلِنَا ۚ رَبَّنَا وَلَا تُحَمِّلْنَا مَا لَا طَاقَةَ لَنَا بِهِ ۖ وَاعْفُ عَنَّا وَاغْفِرْ لَنَا وَارْحَمْنَا ۚ أَنتَ مَوْلَانَا فَانصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ ﴿٢٨٦﴾",
+  "tr": "Amanar-rasulu bima unzila ilayhi mir-rabbihi wal-mu'minun, kullun amana billahi wa mala'ikatihi wa kutubihi wa rusulih, la nufarriqu bayna ahadim-mir-rusulih, wa qalu sami'na wa ata'na, ghufranaka rabbana wa ilaykal-masir. La yukallifullahu nafsan illa wus'aha, laha ma kasabat wa 'alayha maktasabat, rabbana la tu'akhidhna in nasina aw akhta'na, rabbana wa la tahmil 'alayna isran kama hamaltahu 'alal-ladhina min qablina, rabbana wa la tuhammilna ma la taqata lana bih, wa'fu 'anna, waghfir lana, warhamna, anta mawlana fansurna 'alal-qawmil-kafirin.",
+  "en": "The Messenger has believed in what was revealed to him from his Lord, and [so have] the believers. All of them have believed in Allah and His angels and His books and His messengers, [saying], \"We make no distinction between any of His messengers.\" And they say, \"We hear and we obey. [We seek] Your forgiveness, our Lord, and to You is the [final] destination.\" (285) Allah does not charge a soul except [with that within] its capacity. It will have [the consequence of] what [good] it has gained, and it will bear [the consequence of] what [evil] it has earned. \"Our Lord, do not impose blame upon us if we have forgotten or erred. Our Lord, and lay not upon us a burden like that which You laid upon those before us. Our Lord, and burden us not with that which we have no ability to bear. And pardon us; and forgive us; and have mercy upon us. You are our protector, so give us victory over the disbelieving people.\" (286) (Al-Baqarah 2:285–286)",
+  "ref": "Fatḥ al-Bārī (#4008, 9/94) and Muslim (#808, 1/554)."
+ },
+ {
+  "n": 102,
+  "times": 1,
+  "ar": "بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+  "tr": "Bismika rabbi wada'tu janbi, wa bika arfa'uh, fa-in amsakta nafsi farhamha, wa in arsaltaha fahfazha bima tahfazu bihi 'ibadakas-salihin.",
+  "en": "In Your name, my Lord, I lay down my side, and by You I raise it up. If You take my soul, have mercy on it, and if You send it back, protect it as You protect Your righteous servants.",
+  "ref": "Al-Bukhārī (#6320, 11/126) and Muslim (#2714, 4/2084)."
+ },
+ {
+  "n": 103,
+  "times": 1,
+  "ar": "اللَّهُمَّ إِنَّكَ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْيَاهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا. اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَافِيَةَ",
+  "tr": "Allahumma innaka khalaqta nafsi wa anta tawaffaha, laka mamatuha wa mahyaha, in ahyaytaha fahfazha, wa in amattaha faghfir laha. Allahumma inni as'alukal-'afiyah.",
+  "en": "O Allah, You created my soul and You will take it back. Its death and its life belong to You. If You keep it alive, protect it, and if You cause it to die, forgive it. O Allah, I ask You for well-being.",
+  "ref": "Muslim (#2712, 4/2083) and Aḥmad (2/79), with different wording."
+ },
+ {
+  "n": 104,
+  "times": 3,
+  "ar": "اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ",
+  "tr": "Allahumma qini 'adhabaka yawma tab'athu 'ibadak.",
+  "en": "O Allah, protect me from Your punishment on the Day You raise up Your servants.",
+  "ref": "Abū Dāwūd (#5045, 4/311) with different wording, and al-Tirmidhī (#3398); al-Albānī declared it authentic (ṣaḥīḥ); see Ṣaḥīḥ al-Tirmidhī (3/143)."
+ },
+ {
+  "n": 105,
+  "times": 1,
+  "ar": "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+  "tr": "Bismika Allahumma amutu wa ahya.",
+  "en": "In Your name, O Allah, I die and I live.",
+  "ref": "Fatḥ al-Bārī (11/113) and Muslim (#2711, 4/2083)."
+ },
+ {
+  "n": 106,
+  "times": 33,
+  "ar": "سُبْحَانَ اللَّهِ",
+  "tr": "Subhanallah.",
+  "en": "Glory be to Allah.",
+  "note": "Say this 33 times, then the next two cards.",
+  "noteAr": "قل هذا ٣٣ مرة، ثم ما في البطاقتين التاليتين.",
+  "ref": "Fatḥ al-Bārī (#3705, 7/71) and Muslim (#2727, 4/2091)."
+ },
+ {
+  "n": 106,
+  "times": 33,
+  "ar": "الْحَمْدُ لِلَّهِ",
+  "tr": "Alhamdu lillah.",
+  "en": "All praise is for Allah.",
+  "ref": "Fatḥ al-Bārī (#3705, 7/71) and Muslim (#2727, 4/2091)."
+ },
+ {
+  "n": 106,
+  "times": 34,
+  "ar": "اللَّهُ أَكْبَرُ",
+  "tr": "Allahu akbar.",
+  "en": "Allah is the Greatest.",
+  "ref": "Fatḥ al-Bārī (#3705, 7/71) and Muslim (#2727, 4/2091)."
+ },
+ {
+  "n": 107,
+  "times": 1,
+  "ar": "اللَّهُمَّ رَبَّ السَّمَاوَاتِ السَّبْعِ وَرَبَّ الْأَرْضِ، وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، فَالِقَ الْحَبِّ وَالنَّوَى، وَمُنْزِلَ التَّوْرَاةِ وَالْإِنْجِيلِ وَالْفُرْقَانِ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ. اللَّهُمَّ أَنْتَ الْأَوَّلُ فَلَيْسَ قَبْلَكَ شَيْءٌ، وَأَنْتَ الْآخِرُ فَلَيْسَ بَعْدَكَ شَيْءٌ، وَأَنْتَ الظَّاهِرُ فَلَيْسَ فَوْقَكَ شَيْءٌ، وَأَنْتَ الْبَاطِنُ فَلَيْسَ دُونَكَ شَيْءٌ، اقْضِ عَنَّا الدَّيْنَ وَأَغْنِنَا مِنَ الْفَقْرِ",
+  "tr": "Allahumma rabbas-samawatis-sab'i wa rabbal-ard, wa rabbal-'arshil-'azim, rabbana wa rabba kulli shay', faliqal-habbi wan-nawa, wa munzilat-tawrati wal-injili wal-furqan, a'udhu bika min sharri kulli shay'in anta akhidhun bi-nasiyatih. Allahumma antal-awwalu fa-laysa qablaka shay', wa antal-akhiru fa-laysa ba'daka shay', wa antaz-zahiru fa-laysa fawqaka shay', wa antal-batinu fa-laysa dunaka shay', iqdi 'annad-dayna wa aghnina minal-faqr.",
+  "en": "O Allah, Lord of the seven heavens and Lord of the earth, Lord of the Mighty Throne, our Lord and Lord of everything; You who split open the seed and the date-stone, who sent down the Torah, the Gospel and the Criterion (the Qur'an): I seek Your protection from the evil of everything whose forelock You hold. O Allah, You are the First, and there is nothing before You; You are the Last, and there is nothing after You; You are the Manifest (al-Ẓāhir), and nothing is above You; You are the Hidden (al-Bāṭin), and nothing is beyond You. Settle our debts for us and free us from poverty.",
+  "ref": "Muslim (#2713, 4/2084)."
+ },
+ {
+  "n": 108,
+  "times": 1,
+  "ar": "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا، وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ",
+  "tr": "Alhamdu lillahil-ladhi at'amana wa saqana, wa kafana, wa awana, fa-kam mimman la kafiya lahu wa la mu'wi.",
+  "en": "Praise be to Allah, who has fed us and given us drink, who has provided for us and given us shelter. How many there are who have no one to provide for them and no one to shelter them.",
+  "ref": "Muslim (#2715, 4/2085)."
+ },
+ {
+  "n": 109,
+  "from": 85,
+  "times": 1,
+  "ref": "Al-Tirmidhī (#3392); al-Albānī declared it authentic (ṣaḥīḥ) in Ṣaḥīḥ al-Tirmidhī. See also Abū Dāwūd (#5083, 4/317)."
+ },
+ {
+  "n": 110,
+  "times": 1,
+  "ar": "يَقْرَأُ ﴿الم ﴿١﴾ تَنْزِيلُ الْكِتَابِ﴾ السَّجْدَةَ، وَ﴿تَبَارَكَ الَّذِي بِيَدِهِ الْمُلْكُ﴾",
+  "tr": "Recite Alif Lam Mim, Tanzil (as-Sajdah) and Tabarakal-ladhi biyadihil-mulk (al-Mulk).",
+  "en": "Recite Surah as-Sajdah (chapter 32) and Surah al-Mulk (chapter 67).",
+  "ref": "Al-Tirmidhī (#3404) and al-Nasāʾī in ʿAmal al-Yawm wa al-Laylah (#707); see Ṣaḥīḥ al-Jāmiʿ (#4873, 4/255)."
+ },
+ {
+  "n": 111,
+  "times": 1,
+  "ar": "اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ، رَغْبَةً وَرَهْبَةً إِلَيْكَ، لَا مَلْجَأَ وَلَا مَنْجَا مِنْكَ إِلَّا إِلَيْكَ، آمَنْتُ بِكِتَابِكَ الَّذِي أَنْزَلْتَ، وَبِنَبِيِّكَ الَّذِي أَرْسَلْتَ",
+  "tr": "Allahumma aslamtu nafsi ilayk, wa fawwadtu amri ilayk, wa wajjahtu wajhi ilayk, wa alja'tu zahri ilayk, raghbatan wa rahbatan ilayk, la malja'a wa la manja minka illa ilayk, amantu bi-kitabikal-ladhi anzalt, wa bi-nabiyyikal-ladhi arsalt.",
+  "en": "O Allah, I have submitted myself to You, entrusted my affairs to You, turned my face to You, and leaned my back on You, out of hope in You and fear of You. There is no refuge and no escape from You except to You. I believe in Your Book which You sent down, and in Your Prophet whom You sent.",
+  "ref": "Fatḥ al-Bārī (#6313, #6315, #7488, 11/113) and Muslim (#2710, 4/2081)."
+ },
+ {
+  "h": "If you stir in the night"
+ },
+ {
+  "n": 112,
+  "times": 1,
+  "ar": "لَا إِلَٰهَ إِلَّا اللَّهُ الْوَاحِدُ الْقَهَّارُ، رَبُّ السَّمَاوَاتِ وَالْأَرْضِ وَمَا بَيْنَهُمَا الْعَزِيزُ الْغَفَّارُ",
+  "tr": "La ilaha illallahul-wahidul-qahhar, rabbus-samawati wal-ardi wa ma baynahumal-'azizul-ghaffar.",
+  "en": "There is no god but Allah, the One, the Overpowering, Lord of the heavens and the earth and everything between them, the Almighty, the Ever-Forgiving.",
+  "ref": "Al-Ḥākim (1/540), who graded it authentic (ṣaḥīḥ), and al-Dhahabī agreed; al-Nasāʾī in ʿAmal al-Yawm wa al-Laylah (#757); see Ṣaḥīḥ al-Jāmiʿ (#4693, 4/213)."
+ },
+ {
+  "h": "If you are afraid to sleep, or feel lonely and low"
+ },
+ {
+  "n": 113,
+  "times": 1,
+  "ar": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ، وَشَرِّ عِبَادِهِ، وَمِنْ هَمَزَاتِ الشَّيَاطِينِ وَأَنْ يَحْضُرُونِ",
+  "tr": "A'udhu bi-kalimatillahit-tammati min ghadabihi wa 'iqabih, wa sharri 'ibadih, wa min hamazatish-shayatini wa an yahdurun.",
+  "en": "I seek protection in the perfect words of Allah from His anger and His punishment, from the evil of His servants, and from the whispers of devils and from their coming near me.",
+  "ref": "Abū Dāwūd (#3893, 4/12); see Ṣaḥīḥ Abī Dāwūd (#3893)."
+ },
+ {
+  "h": "If you have a bad dream"
+ },
+ {
+  "n": 114,
+  "times": 3,
+  "ar": "أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+  "tr": "A'udhu billahi minash-shaytanir-rajim.",
+  "en": "I seek refuge in Allah from Satan, the outcast.",
+  "note": "Spit lightly to your left 3 times, and seek refuge in Allah from Satan and from the evil of what you saw, 3 times. Don't tell anyone about the dream, and turn over onto your other side.",
+  "noteAr": "انفث عن يسارك ثلاثًا، واستعذ بالله من الشيطان ومن شرّ ما رأيت ثلاث مرات، ولا تحدّث بها أحدًا، وتحوّل عن جنبك الذي كنت عليه.",
+  "ref": "Muslim (#2261, 4/1772) and al-Bukhārī (#7044); Muslim (#2262, 4/1773)."
+ },
+ {
+  "n": 115,
+  "times": 1,
+  "ar": "",
+  "tr": "",
+  "en": "Get up and pray, if you wish.",
+  "enAr": "قم فصلِّ إن شئت.",
+  "ref": "Muslim (#2263, 4/1773)."
+ }
+];
+// Virtues (fadl) from Hisn al-Muslim's footnotes. English is a faithful rendering checked against the
+// Fortress of the Muslim (Risala edition) footnotes and the user's PDF; Arabic is the original book's wording.
+const VIR = {
+  75: { en: "Whoever says it in the morning is protected from the jinn until evening, and whoever says it in the evening is protected from them until morning.",
+        ar: "من قالها حين يصبح أُجير من الجن حتى يمسي، ومن قالها حين يمسي أُجير منهم حتى يصبح." },
+  76: { en: "Whoever recites these three surahs three times in the morning and in the evening, they will suffice him against everything.",
+        ar: "من قالها ثلاث مرات حين يصبح وحين يمسي كفته من كل شيء." },
+  79: { en: "Whoever says it with firm conviction in the evening and dies that night will enter Paradise, and the same is true of the morning.",
+        ar: "من قالها موقناً بها حين يمسي، فمات من ليلته دخل الجنة، وكذلك إذا أصبح." },
+  80: { en: "Whoever says it four times in the morning or in the evening, Allah will free him from the Fire.",
+        ar: "من قالها حين يصبح، أو يمسي أربع مرات، أعتقه الله من النار." },
+  81: { en: "Whoever says it in the morning has given thanks for his day, and whoever says it in the evening has given thanks for his night.",
+        ar: "من قالها حين يصبح فقد أدّى شكر يومه، ومن قالها حين يمسي فقد أدّى شكر ليلته." },
+  83: { en: "Whoever says it seven times in the morning and in the evening, Allah will suffice him in whatever concerns him of this world and the Hereafter.",
+        ar: "من قالها حين يصبح وحين يمسي سبع مرات كفاه الله ما أهمّه من أمر الدنيا والآخرة." },
+  86: { en: "Whoever says it three times in the morning and three times in the evening, nothing will harm him.",
+        ar: "من قالها ثلاثاً إذا أصبح، وثلاثاً إذا أمسى لم يضره شيء." },
+  87: { en: "Whoever says it three times in the morning and three times in the evening, it is a right upon Allah to please him on the Day of Resurrection.",
+        ar: "من قالها ثلاثاً حين يصبح وثلاثاً حين يمسي كان حقاً على الله أن يرضيه يوم القيامة." },
+  91: { en: "Whoever says it one hundred times in the morning and in the evening, no one will come on the Day of Resurrection with anything better, except someone who said the same or more.",
+        ar: "من قالها مائة مرة حين يصبح وحين يمسي لم يأت أحد يوم القيامة بأفضل مما جاء به إلا أحد قال مثل ما قال أو زاد عليه." },
+  92: { en: "Whoever says it ten times in the morning, Allah writes ten good deeds for him, erases ten of his misdeeds, gives him the reward of freeing ten slaves, and protects him from Satan. Whoever says it ten times in the evening gets the same.",
+        ar: "من قالها عشر مرات حين يصبح كتب الله له عشر حسنات، ومحا عنه عشر سيئات، وكان له أجر عتق عشر رقاب، وأجاره من الشيطان، ومن قالها عشراً حين يمسي فله مثل ذلك." },
+  93: { en: "Whoever says it one hundred times in a day has the reward of freeing ten slaves; one hundred good deeds are written for him, one hundred misdeeds are erased, and it protects him from Satan that day until evening.",
+        ar: "من قالها مائة مرة في يوم كانت له عدل عشر رقاب، وكُتبت له مائة حسنة، ومُحيت عنه مائة سيئة، وكانت له حرزاً من الشيطان يومه ذلك حتى يمسي." },
+  97: { en: "Whoever says it three times in the evening will not be harmed by any venomous sting that night.",
+        ar: "من قالها حين يمسي ثلاث مرات لم تضرّه حُمَة تلك الليلة." },
+  98: { en: "The Prophet (peace and blessings be upon him) said: whoever sends blessings upon me ten times in the morning and ten times in the evening will receive my intercession on the Day of Resurrection.",
+        ar: "قال النبي صلى الله عليه وسلم: «من صلّى عليّ حين يصبح عشراً، وحين يمسي عشراً، أدركته شفاعتي يوم القيامة»." }
+};
+ENTRIES.forEach(d => { if (VIR[d.n]) d.vir = VIR[d.n]; });
+// Morning & evening: the three Quls as three separate cards, 3x each. Before sleep they stay together (recited in one go, then wipe).
+const QULS = ENTRIES.find(x => x.n === 76);
+ENTRIES.splice(ENTRIES.indexOf(QULS), 1, ...[0, 1, 2].map(j => Object.assign({}, QULS, { ar: QULS.ar.split('\n\n')[j], tr: QULS.tr.split('\n\n')[j], en: QULS.en.split('\n\n')[j] })));
+const base = n => n === 76 ? QULS : ENTRIES.find(x => x.n === n);
+const SVIR = {
+  100: { en: "Whoever recites it when going to bed, a guardian from Allah will keep watch over him, and no devil will come near him until morning.",
+         ar: "من قرأها إذا أوى إلى فراشه لن يزال عليه من الله حافظ ولا يقربه شيطان حتى يصبح." },
+  101: { en: "Whoever recites these two verses at night, they will be enough for him.",
+         ar: "من قرأهما في ليلة كفتاه." },
+  106: { en: "Saying this when going to bed is better for you than having a servant.",
+         ar: "من قال ذلك عندما يأوي إلى فراشه كان خيراً له من خادم." },
+  111: { en: "The Prophet (peace and blessings be upon him) told the one who says this: if you die that night, you die upon the fitrah (the natural state of Islam).",
+         ar: "قال النبي صلى الله عليه وسلم لمن قالها: «فإن مُتَّ مُتَّ على الفطرة»." }
+};
+{ const seen = {}; SLEEP.forEach(d => { if (!d.h && SVIR[d.n] && !seen[d.n]) { d.vir = SVIR[d.n]; seen[d.n] = 1; } }); }
+const sleepList = SLEEP.map(d => {
+  if (d.h) return d;
+  const b = d.from ? base(d.from) : null;
+  const o = Object.assign({}, b ? { ar: b.ar, tr: b.tr, en: b.en, center: b.center } : {}, d);
+  if (d.kursi) { const k = base(75); o.tr = k.tr; o.en = k.en; }
+  return o;
+});
+const DUAS = {
+  morning: ENTRIES.filter(d => d.when !== 'e').map(d => pick(d, 'm')),
+  evening: ENTRIES.filter(d => d.when !== 'm').map(d => pick(d, 'e')),
+  sleep: sleepList
+};
+
+const $ = id => document.getElementById(id);
+const today = () => { const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// Progress: how many times each dua is still left, per list. Resets each new day.
+let state = null;
+try { state = JSON.parse(localStorage.getItem('duaState')); } catch(e) {}
+if (!state || state.day !== today()) state = { day: today(), left: {} };
+const fresh = k => DUAS[k].map(d => d.h ? 0 : d.times);
+// number the real cards in each list (headers don't count)
+const COUNT = {};
+for (const k in DUAS) { let c = 0; for (const d of DUAS[k]) if (!d.h) d.num = ++c; COUNT[k] = c; }
+let showTr = false;
+try { showTr = localStorage.getItem('duaShowTr') === '1'; } catch(e) {}
+let showRef = false, showVir = true;
+try { showVir = localStorage.getItem('duaShowVir') !== '0'; } catch(e) {}
+try { showRef = localStorage.getItem('duaShowRef') === '1'; } catch(e) {}
+for (const k in DUAS) if (!state.left[k] || state.left[k].length !== DUAS[k].length) state.left[k] = fresh(k);
+const hr = new Date().getHours();
+let tab = (hr >= 21 || hr < 3) ? 'sleep' : hr >= 15 ? 'evening' : 'morning';
+let history = [];
+if (!state.closed) state.closed = {};
+const closedOf = k => state.closed[k] || (state.closed[k] = []);
+const save = () => { try { localStorage.setItem('duaState', JSON.stringify(state)); } catch(e) {} };
+
+// ===== App language (menus and titles only; the duas themselves don't change) =====
+const T = {
+  tMorning: ['Morning', 'الصباح'], tEvening: ['Evening', 'المساء'], tSleep: ['Sleep', 'النوم'],
+  titleMorning: ['Morning Remembrance', 'أذكار الصباح'], titleEvening: ['Evening Remembrance', 'أذكار المساء'], titleSleep: ['Before Sleep', 'أذكار النوم'],
+  allDone: ['All done', 'تمّت بحمد الله'], doneMsg: ['May Allah accept from you.', 'تقبّل الله منك.'], again: ['Start this list again', 'ابدأ القائمة من جديد'],
+  settings: ['Settings', 'الإعدادات'], done: ['Done', 'تم'], top: ['Back to top', 'العودة إلى الأعلى'], bringBack: ['Bring back the last closed dua', 'إعادة آخر ذكر مغلق'], nothingBack: ['No closed duas to bring back', 'لا توجد أذكار مغلقة لإعادتها'], broughtBack: ['Brought back', 'أُعيد'],
+  language: ['Language', 'اللغة'], langDesc: ["For menus and titles. The duas don't change.", 'للقوائم والعناوين، ولا تتغيّر الأذكار.'],
+  showTr: ['Show transliteration', 'إظهار النطق بالحروف اللاتينية'], trDesc: ['Arabic written in English letters, under each dua', 'الذكر مكتوبًا بالحروف الإنجليزية تحت كل ذكر'],
+  showEn: ['Show translation', 'إظهار الترجمة'], enDesc: ['English meaning under each dua', 'المعنى بالإنجليزية تحت كل ذكر'],
+  showOn: ['Show on cards', 'إظهار في البطاقات'], chipEn: ['Translation', 'الترجمة'], chipTr: ['Transliteration', 'النطق'], chipRef: ['References', 'التخريج'], chipVir: ['Virtues', 'الفضل'], textSize: ['Text size', 'حجم الخط'], slAr: ['Arabic', 'العربي'], slEn: ['English', 'الإنجليزي'], look: ['Look', 'المظهر العام'], more: ['Backup, reset & credits', 'النسخ الاحتياطي والإعادة والمصادر'],
+  whileRec: ['While reciting', 'أثناء الذكر'], chipAwake: ['Keep screen on', 'إبقاء الشاشة مضاءة'], chipBuzz: ['Vibrate on tap', 'اهتزاز عند اللمس'],
+  backup: ['Backup', 'النسخ الاحتياطي'], backupDesc: ['Your own duas, photo and settings, to move to a new phone', 'أدعيتك وصورتك وإعداداتك، لنقلها إلى هاتف جديد'],
+  bkCopy: ['Copy backup', 'نسخ'], bkRestore: ['Restore', 'استعادة'], bkGo: ['Restore from this backup', 'استعادة من هذه النسخة'],
+  bkCopied: ['Backup copied. Paste it somewhere safe, like a note or an email to yourself.', 'تم نسخ النسخة الاحتياطية. الصقها في مكان آمن، كملاحظة أو رسالة إلى نفسك.'],
+  bkManual: ['Copy the text below and keep it somewhere safe.', 'انسخ النص أدناه واحفظه في مكان آمن.'],
+  bkPaste: ['Paste your backup below.', 'الصق النسخة الاحتياطية أدناه.'],
+  bkBad: ["That doesn't look like a backup from this app.", 'لا يبدو هذا نسخة احتياطية من هذا التطبيق.'],
+  restoreList: ['Restore List', 'استعادة القائمة'],
+  showRef: ['Show references', 'إظهار التخريج'], refDesc: ['Hadith sources from Fortress of the Muslim, under each translation', 'مصادر الأحاديث من «حصن المسلم» تحت كل ذكر'],
+  appearance: ['Appearance', 'المظهر'], appDesc: ["Auto follows your phone's setting", '«تلقائي» يتبع إعداد هاتفك'],
+  auto: ['Auto', 'تلقائي'], day: ['Day', 'نهاري'], night: ['Night', 'ليلي'],
+  arSize: ['Arabic text size', 'حجم النص العربي'], enSize: ['English text size', 'حجم النص الإنجليزي'], default: ['Default', 'افتراضي'],
+  background: ['Background', 'الخلفية'], change: ['Change', 'تغيير'],
+  reset: ['Restore default settings', 'استعادة الإعدادات الافتراضية'], resetSure: ['Tap again to restore', 'اضغط مرة أخرى للاستعادة'], resetDone: ['Settings restored', 'تمت استعادة الإعدادات'],
+  credits: ['Credits', 'المصادر والشكر'],
+  cr1: ['Duas from Hisn al-Muslim by Saʿīd ibn ʿAlī ibn Wahf al-Qaḥṭānī: morning and evening (75–98) and before sleep (99–115). References from <em>Fortress of the Muslim</em>.',
+        'الأذكار من كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني: أذكار الصباح والمساء (٧٥–٩٨) وأذكار النوم (٩٩–١١٥). والتخريج من النسخة الإنجليزية <em>Fortress of the Muslim</em>.'],
+  cr2: ['Qur\'an translation: Sahih International, via <a href="https://tanzil.net/trans/">Tanzil.net</a>. Other English translations written for this app.',
+        'ترجمة معاني القرآن: Sahih International عبر <a href="https://tanzil.net/trans/">Tanzil.net</a>، وبقية الترجمات الإنجليزية كُتبت لهذا التطبيق.'],
+  cr3: ['Title font "Royalty Free" by Khurasan. Background photos from Unsplash.', 'خط العنوان الإنجليزي «Royalty Free» من تصميم Khurasan، وصور الخلفية من Unsplash.'],
+  undo: ['Undo', 'تراجع'], addDua: ['Add your own dua', 'أضف دعاءً خاصًا'], edit: ['Edit', 'تعديل'],
+  of: ['{0} of {1}', '{0} من {1}'], doneToast: ['{0} of {1} done', 'تم {0} من {1}'],
+  'Your duas': ['Your duas', 'أدعيتي'],
+  'Before sleeping': ['Before sleeping', 'قبل النوم'],
+  'If you stir in the night': ['If you stir in the night', 'إذا تقلّبت في الليل'],
+  'If you are afraid to sleep, or feel lonely and low': ['If you are afraid to sleep, or feel lonely and low', 'عند الفزع في النوم أو الشعور بالوحشة'],
+  'If you have a bad dream': ['If you have a bad dream', 'إذا رأيت ما تكره في المنام'],
+  editTitle: ['Edit your dua', 'تعديل الدعاء'], save: ['Save', 'حفظ'], fArabic: ['Arabic', 'النص العربي'], fTr: ['Transliteration', 'النطق بالحروف اللاتينية'],
+  optional: ['(optional)', '(اختياري)'], fEn: ['Translation or meaning', 'الترجمة أو المعنى'], times: ['How many times', 'عدد المرات'], showIn: ['Show in', 'إظهاره في'],
+  del: ['Delete this dua', 'حذف هذا الدعاء'], delSure: ['Tap again to delete', 'اضغط مرة أخرى للحذف'], cancel: ['Cancel', 'إلغاء'],
+  errText: ['Add the Arabic or the meaning (or both).', 'أضف النص العربي أو المعنى (أو كليهما).'], errList: ['Choose at least one list to show it in.', 'اختر قائمة واحدة على الأقل.'],
+  added: ['Dua added', 'أُضيف الدعاء'], updated: ['Dua updated', 'عُدّل الدعاء'], deleted: ['Dua deleted', 'حُذف الدعاء'],
+  photoSet: ['Your photo is set', 'تم تعيين صورتك'], photoBig: ['Photo set for now, but too large to keep', 'عُيّنت الصورة مؤقتًا، لكنها أكبر من أن تُحفظ'], photoErr: ["That file couldn't be opened", 'تعذّر فتح هذا الملف']
+};
+let lang = 'en';
+try { lang = localStorage.getItem('duaLang') === 'ar' ? 'ar' : 'en'; } catch(e) {}
+function t(k, ...a) { const e = T[k]; let v = e ? e[lang === 'ar' ? 1 : 0] : k; a.forEach((x, i) => { v = v.replace('{' + i + '}', x); }); return v; }
+const AD = '٠١٢٣٤٥٦٧٨٩';
+// Verse markers like ﴿١﴾ or (1) after Qur'an text become the mushaf's own round ayah marker
+const ayah = h => h.replace(/[﴾﴿]\s*([0-9٠-٩]{1,3})\s*[﴾﴿]|\(\s*([0-9٠-٩]{1,3})\s*\)/g, (m, a, b) => '<span class="vm">' + String(a || b).replace(/[0-9]/g, x => AD[x]) + '</span>');
+const num = n => lang === 'ar' ? Number(n).toLocaleString('ar-EG') : String(n);
+function applyLang() {
+  const h = document.documentElement; h.lang = lang; h.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  for (const el of document.querySelectorAll('[data-th]')) el.innerHTML = t(el.dataset.th);
+  for (const el of document.querySelectorAll('[data-ta]')) el.setAttribute('aria-label', t(el.dataset.ta));
+  for (const b of $('lang').children) b.setAttribute('aria-pressed', b.dataset.lang === lang);
+}
+let showEn = true;
+try { showEn = localStorage.getItem('duaShowEn') !== '0'; } catch(e) {}
+
+// Your own duas (kept on this device): { id, ar, tr, en, times, lists: ['morning', ...] }
+let mine = [];
+try { mine = JSON.parse(localStorage.getItem('duaMine')) || []; } catch(e) {}
+const saveMine = () => { try { localStorage.setItem('duaMine', JSON.stringify(mine)); } catch(e) {} };
+if (!state.mine) state.mine = {};
+// The list on screen: the book's duas, then a "Your duas" heading and the user's own
+function view() {
+  const C = mine.filter(m => m.lists.includes(tab));
+  const V = DUAS[tab].concat(C.length ? [{ h: 'Your duas' }] : [], C.map((m, j) => Object.assign({ mine: true, num: COUNT[tab] + j + 1 }, m)));
+  V.total = COUNT[tab] + C.length;
+  return V;
+}
+const getL = (V, i) => V[i].h ? 0 : V[i].mine ? (state.mine[V[i].id] ?? V[i].times) : state.left[tab][i];
+const setL = (V, i, v) => { if (V[i].mine) state.mine[V[i].id] = v; else state.left[tab][i] = v; };
+
+function render() {
+  $('title').textContent = t({ morning: 'titleMorning', evening: 'titleEvening', sleep: 'titleSleep' }[tab]);
+  for (const k of ['morning', 'evening', 'sleep']) $('t-' + k).setAttribute('aria-pressed', tab === k);
+  const V = view();
+  // a heading shows while any card under it is still left
+  const groupLeft = i => { for (let j = i + 1; j < V.length && !V[j].h; j++) if (getL(V, j) > 0) return true; return false; };
+  $('list').innerHTML = V.map((d, i) => { const l = getL(V, i); return d.h ? (groupLeft(i) ? `<h2 class="sec" data-h="${i}">${esc(t(d.h))}</h2>` : '') : l > 0 ? `
+    <button class="card" data-i="${i}">
+      <div class="meta"><span>${t('of', num(d.num), num(V.total))}${d.mine ? ` · <span class="edit" data-edit="${esc(d.id)}">${t('edit')}</span>` : ''}</span>${d.times > 1 ? `<span class="count" data-c="${i}">${num(l)}×</span>` : ''}</div>
+      ${d.note ? (lang === 'ar' && d.noteAr ? `<p class="how" dir="rtl">${esc(d.noteAr)}</p>` : `<p class="how" dir="ltr">${esc(d.note)}</p>`) : ''}
+      ${d.ar ? `<p class="ar${d.center ? ' mid' : ''}">${ayah(esc(d.ar))}</p>` : ''}
+      ${showTr && d.tr ? `<p class="tr" dir="ltr">${esc(d.tr)}</p>` : ''}
+      ${d.en && (showEn || !d.ar) ? `<p class="en${d.ar ? '' : ' solo'}" dir="auto">${esc(lang === 'ar' && d.enAr ? d.enAr : d.en)}</p>` : ''}
+      ${showVir && d.vir ? (lang === 'ar' ? `<p class="vir" dir="rtl">${esc(d.vir.ar)}</p>` : `<p class="vir" dir="ltr">${esc(d.vir.en)}</p>`) : ''}
+      ${showRef && d.ref ? `<p class="ref" dir="ltr">${esc(d.ref)}</p>` : ''}
+    </button>` : ''; }).join('') + `<button class="addDua" id="addDua"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>${t('addDua')}</button><button class="restoreList" id="restoreList">${t('restoreList')}</button>`;
+  progress();
+}
+
+function progress() {
+  const V = view(); let n = 0;
+  for (let i = 0; i < V.length; i++) if (!V[i].h && getL(V, i) > 0) n++;
+  $('fill').style.width = ((V.total - n) / V.total * 100) + '%';
+  $('done').style.display = n ? 'none' : 'block';
+}
+
+let rlT;
+$('list').addEventListener('click', e => {
+  if (e.target.closest('#addDua')) { openEditor(null); return; }
+  const rl = e.target.closest('#restoreList');
+  if (rl) {
+    if (!rl.classList.contains('sure')) { rl.classList.add('sure'); rl.textContent = t('resetSure'); clearTimeout(rlT); rlT = setTimeout(() => { rl.classList.remove('sure'); rl.textContent = t('restoreList'); }, 3500); return; }
+    clearTimeout(rlT);
+    state.left[tab] = fresh(tab);
+    for (const m of mine) if (m.lists.includes(tab)) delete state.mine[m.id];
+    history = history.filter(h => h.tab !== tab); state.closed[tab] = []; save();
+    scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
+    setTimeout(() => switchTo(tab), 250);
+    return;
+  }
+  const ed = e.target.closest('[data-edit]'); if (ed) { openEditor(ed.dataset.edit); return; }
+  const card = e.target.closest('.card'); if (!card) return;
+  const V = view(), i = +card.dataset.i; if (!V[i]) return;
+  let l = getL(V, i); if (l <= 0) return;
+  setL(V, i, --l); history.push(V[i].mine ? { tab, id: V[i].id } : { tab, i }); save();
+  tapBuzz(l === 0);
+  // soft warm glow on every tap
+  card.classList.add('glow');
+  setTimeout(() => card.classList.remove('glow'), 120);
+  if (l > 0) {
+    const c = card.querySelector('[data-c]');
+    c.classList.add('tick');
+    setTimeout(() => { c.textContent = num(l) + '×'; c.classList.remove('tick'); }, 180);
+  } else {
+    closedOf(tab).push(V[i].mine ? { id: V[i].id } : { i });
+    leave(card);
+    toast(t('doneToast', num(V[i].num), num(V.total)));
+    // fade the heading too once its last card is done
+    let h = i; while (h >= 0 && !V[h].h) h--;
+    if (h >= 0) { let more = false; for (let j = h + 1; j < V.length && !V[j].h; j++) if (getL(V, j) > 0) more = true;
+      const el = $('list').querySelector(`[data-h="${h}"]`); if (!more && el) leave(el); }
+    progress();
+  }
+});
+
+// Card drifts up and fades, then the space closes gently and the cards below glide up.
+const calm = 'cubic-bezier(.22,1,.36,1)';
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function leave(card) {
+  card.style.pointerEvents = 'none';
+  if (still || !card.animate) { card.remove(); return; }
+  const h = card.offsetHeight, cs = getComputedStyle(card);
+  card.animate([
+    { opacity: 1, transform: 'translateY(0) scale(1)' },
+    { opacity: 0, transform: 'translateY(-10px) scale(.97)' }
+  ], { duration: 420, easing: calm, fill: 'forwards' });
+  const collapse = card.animate([
+    { height: h + 'px', marginTop: cs.marginTop, marginBottom: cs.marginBottom, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom },
+    { height: '0px', marginTop: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px' }
+  ], { duration: 520, delay: 300, easing: calm, fill: 'forwards' });
+  collapse.onfinish = () => card.remove();
+}
+
+function fadeIn(el) {
+  if (!still && el && el.animate) el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: calm });
+}
+function switchTo(k, focusIndex) {
+  const L = $('list');
+  if (still) { tab = k; render(); return; }
+  L.classList.add('fade');
+  setTimeout(() => { tab = k; render(); L.classList.remove('fade'); if (focusIndex != null) fadeIn(L.querySelector(`[data-i="${focusIndex}"]`)); }, 220);
+}
+
+let tt;
+function toast(msg, plain) { $('toastMsg').textContent = msg; $('undo').hidden = !!plain; $('toast').classList.add('show'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('show'), 4000); }
+$('undo').addEventListener('click', () => {
+  const h = history.pop(); if (!h) return;
+  if (h.id) { const m = mine.find(x => x.id === h.id); if (!m) return; state.mine[h.id] = (state.mine[h.id] ?? m.times) + 1; }
+  else state.left[h.tab][h.i]++;
+  { const c = closedOf(h.tab), x = c[c.length - 1]; if (x && (h.id ? x.id === h.id : x.i === h.i)) c.pop(); }
+  save();
+  $('toast').classList.remove('show');
+  const idx = () => { const V = view(); return h.id ? V.findIndex(d => d.mine && d.id === h.id) : h.i; };
+  if (h.tab !== tab) { switchTo(h.tab); return; }
+  render(); fadeIn($('list').querySelector(`[data-i="${idx()}"]`));
+});
+$('again').addEventListener('click', () => { state.left[tab] = fresh(tab); state.closed[tab] = []; save(); window.scrollTo({top:0,behavior:'smooth'}); switchTo(tab); });
+// Tap the progress bar to bring back the most recently closed card (again for the one before it, and so on)
+$('barBtn').addEventListener('click', () => {
+  const b = $('barBtn'); b.classList.add('pulse'); setTimeout(() => b.classList.remove('pulse'), 250);
+  const c = closedOf(tab), V = view();
+  let x, idx = -1;
+  while ((x = c.pop())) {
+    idx = x.id ? V.findIndex(d => d.mine && d.id === x.id) : x.i;
+    if (idx >= 0 && V[idx] && !V[idx].h && getL(V, idx) === 0) break;
+    idx = -1;
+  }
+  if (idx < 0) { save(); toast(t('nothingBack'), true); return; }
+  setL(V, idx, 1);
+  for (let k = history.length - 1; k >= 0; k--) { const h = history[k]; if (h.tab === tab && (x.id ? h.id === x.id : h.i === x.i)) { history.splice(k, 1); break; } }
+  save(); tapBuzz(false);
+  $('toast').classList.remove('show');
+  render();
+  const el = $('list').querySelector(`[data-i="${idx}"]`);
+  if (el) { const r = el.getBoundingClientRect(); if (r.top < 80 || r.bottom > innerHeight) el.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); fadeIn(el); }
+});
+// Settings: second page for backup, reset and credits
+const goMore = on => { const sh = $('sheet'); sh.classList.toggle('more', on); sh.querySelector('.pg1').inert = on; sh.querySelector('.pg2').inert = !on; sh.scrollTo({ top: 0 }); };
+$('moreOpen').addEventListener('click', () => goMore(true));
+$('moreBack').addEventListener('click', () => goMore(false));
+$('t-morning').addEventListener('click', () => { if (tab !== 'morning') switchTo('morning'); });
+$('t-evening').addEventListener('click', () => { if (tab !== 'evening') switchTo('evening'); });
+$('t-sleep').addEventListener('click', () => { if (tab !== 'sleep') switchTo('sleep'); });
+
+// Add / edit your own duas
+let editing = null, delT;
+function openEditor(id) {
+  editing = id ? mine.find(m => m.id === id) : null;
+  $('edTitle').textContent = t(editing ? 'editTitle' : 'addDua');
+  $('edAr').value = editing ? editing.ar : ''; $('edTr').value = editing ? editing.tr : ''; $('edEn').value = editing ? editing.en : '';
+  $('edN').value = editing ? editing.times : 1;
+  const lists = editing ? editing.lists : [tab];
+  for (const b of $('edLists').children) b.setAttribute('aria-pressed', lists.includes(b.dataset.l));
+  $('edErr').textContent = ''; $('edDel').hidden = !editing; $('edDel').textContent = t('del'); $('edDel').classList.remove('sure');
+  $('ed').scrollTop = 0;
+  document.body.classList.add('editing'); $('ed').setAttribute('aria-hidden', false);
+}
+function closeEditor() { document.body.classList.remove('editing'); $('ed').setAttribute('aria-hidden', true); }
+$('edCancel').addEventListener('click', closeEditor);
+$('ed').addEventListener('input', () => { $('edErr').textContent = ''; });
+$('edLists').addEventListener('click', () => { $('edErr').textContent = ''; });
+$('edMinus').addEventListener('click', () => { $('edN').value = Math.max(1, (+$('edN').value || 1) - 1); });
+$('edPlus').addEventListener('click', () => { $('edN').value = Math.min(1000, (+$('edN').value || 0) + 1); });
+$('edLists').addEventListener('click', e => { const b = e.target.closest('button'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+$('edSave').addEventListener('click', () => {
+  const ar = $('edAr').value.trim(), tr = $('edTr').value.trim(), en = $('edEn').value.trim();
+  const times = Math.min(1000, Math.max(1, Math.round(+$('edN').value || 1)));
+  const lists = [...$('edLists').children].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.l);
+  if (!ar && !en) { $('edErr').textContent = t('errText'); return; }
+  if (!lists.length) { $('edErr').textContent = t('errList'); return; }
+  if (editing) {
+    if (editing.times !== times) delete state.mine[editing.id];
+    Object.assign(editing, { ar, tr, en, times, lists });
+  } else {
+    mine.push({ id: 'm' + Date.now().toString(36), ar, tr, en, times, lists });
+  }
+  saveMine(); save(); closeEditor();
+  toast(t(editing ? 'updated' : 'added'), true);
+  setTimeout(() => { render(); if (!editing) { const btn = $('addDua'); if (btn && btn.previousElementSibling) btn.previousElementSibling.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' }); fadeIn(btn && btn.previousElementSibling); } }, 300);
+});
+$('edDel').addEventListener('click', e => {
+  const btn = e.currentTarget;
+  if (!btn.classList.contains('sure')) { btn.classList.add('sure'); btn.textContent = t('delSure'); clearTimeout(delT); delT = setTimeout(() => { btn.classList.remove('sure'); btn.textContent = t('del'); }, 3500); return; }
+  mine = mine.filter(m => m !== editing); delete state.mine[editing.id];
+  saveMine(); save(); closeEditor(); toast(t('deleted'), true);
+  setTimeout(render, 300);
+});
+
+// Settings
+const sheet = $('sheet'), sw = $('trSwitch');
+const openSheet = on => { if (!on) setTimeout(() => goMore(false), 450); document.body.classList.toggle('settings', on); sheet.setAttribute('aria-hidden', !on); };
+$('gear').addEventListener('click', () => openSheet(true));
+$('sheetBg').addEventListener('click', () => { if (document.body.classList.contains('picking')) { openPicker(false); return; } openSheet(false); closeEditor(); });
+$('done2').addEventListener('click', () => openSheet(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (document.body.classList.contains('picking')) { openPicker(false); return; } openSheet(false); closeEditor(); } });
+sw.setAttribute('aria-checked', showTr);
+sw.addEventListener('click', () => {
+  showTr = !showTr; sw.setAttribute('aria-checked', showTr);
+  try { localStorage.setItem('duaShowTr', showTr ? '1' : '0'); } catch(e) {}
+  setTimeout(() => switchTo(tab), 250);
+});
+// Background picker
+const BGS = ['tulips','leaves','lake','beach','mountains','candle','kaaba','minaret','arches','roses','bouquet','blossom','forest','oak','seaclouds','sky','dusk','storm','stars','moon'];
+// Colours that match each background: [card day, card night, accent, text on accent, base]
+const PAL = {
+  '':        ['#fffaf2','#123a44','#c9ab72','#2b2112','light-dark(#0f4c5c,#082a33)'],
+  tulips:    ['#fffaf6','#2c2422','#f07a4a','#2a1205','#d9d4cf'],
+  leaves:    ['#fff7f9','#2a1e26','#c93d6e','#ffffff','#4a2b40'],
+  lake:      ['#f6f3ec','#1b2130','#e3a548','#241503','#151b28'],
+  beach:     ['#fffaf4','#2b2723','#f2a27c','#2a1205','#e8c9a6'],
+  mountains: ['#fff8ef','#271c16','#f39234','#261100','#3a2418'],
+  candle:    ['#faf7f4','#23272d','#eba981','#2a1205','#3b4652'],
+  kaaba:     ['#fff9f0','#241c16','#e9a548','#2a1605','#3a2a1c'],
+  minaret:   ['#fbf8f5','#1e2228','#2f81ad','#ffffff','#6a5a50'],
+  arches:    ['#fbf8f4','#221d1f','#c9a26b','#2a1a08','#6b5860'],
+  roses:     ['#fff7f8','#2a1e22','#d9708a','#2a0d16','#e9dfe3'],
+  bouquet:   ['#fffaf5','#2a2420','#e6a27e','#2a1205','#e8d6c4'],
+  blossom:   ['#fafcf6','#1d2419','#8fb35a','#16220a','#4a5a3a'],
+  forest:    ['#f6f9f5','#18211d','#8fbf8a','#0f2410','#233029'],
+  oak:       ['#f8fbf3','#1c2416','#8ab64a','#142008','#3f5a2a'],
+  seaclouds: ['#f5fbfb','#16262a','#5fb3b0','#06201f','#9fcfcc'],
+  sky:       ['#f6fafe','#162232','#3f7fc6','#ffffff','#5b8fcf'],
+  dusk:      ['#fff8f3','#1c2528','#f08a5d','#2a0f05','#2e5c66'],
+  storm:     ['#f7f8fa','#1c232b','#9fb3c8','#142030','#3a4655'],
+  stars:     ['#f6f5f8','#181a24','#a7b4e0','#141a33','#1c1e2a'],
+  moon:      ['#f5f6fa','#151821','#c3cbe6','#141a33','#10131c']
+};
+// Your own photo: kept on this device only
+let custom = null;   // { src: dataURL, pal: [...] }
+try { custom = JSON.parse(localStorage.getItem('duaBgCustom')); } catch(e) {}
+if (custom) PAL.custom = custom.pal;
+let bgChoice = '';
+try { bgChoice = localStorage.getItem('duaBg') || ''; } catch(e) {}
+if (bgChoice && !BGS.includes(bgChoice) && !(bgChoice === 'custom' && custom)) bgChoice = '';
+const srcFor = b => b === 'custom' ? custom.src : `bg/${b}.jpg`;
+function drawPicker() {
+  const plain = ' style="background:light-dark(#0f4c5c,#082a33)"';
+  const tile = b => `<button data-bg="${b}" aria-label="${b === 'custom' ? 'Your photo' : b || 'Plain'}" aria-pressed="${b === bgChoice}"${b === 'custom' ? ` style="background-image:url(${custom.src})"` : b ? ` style="background-image:url(bg/${b}-t.jpg)"` : plain}></button>`;
+  $('bgs').innerHTML = tile('') + (custom ? tile('custom') : '')
+    + `<button class="add" id="addBg" aria-label="${custom ? 'Replace your photo' : 'Add your own photo'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>`
+    + BGS.map(tile).join('');
+  updThumb();
+}
+function updThumb() {
+  const el = $('bgThumb'); if (!el) return;
+  el.style.background = bgChoice === 'custom' ? `center/cover url(${custom.src})` : bgChoice ? `center/cover url(bg/${bgChoice}-t.jpg)` : 'light-dark(#0f4c5c,#082a33)';
+}
+const openPicker = on => { document.body.classList.toggle('picking', on); $('pk').setAttribute('aria-hidden', !on); };
+// Drag a sheet down to close it (from the top, or anywhere once it is scrolled to the top)
+[['sheet', () => openSheet(false)], ['ed', closeEditor], ['pk', () => openPicker(false)]].forEach(([id, close]) => {
+  const el = $(id); let y0 = 0, t0 = 0, dy = 0, on = false, live = false;
+  el.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || e.target.closest('input[type=range],textarea')) { on = false; return; }
+    y0 = e.touches[0].clientY; t0 = performance.now(); dy = 0; live = false;
+    on = el.scrollTop <= 0 || !!e.target.closest('.grab,.shead');
+  }, { passive: true });
+  el.addEventListener('touchmove', e => {
+    if (!on) return;
+    const d = e.touches[0].clientY - y0;
+    if (!live) { if (d < 6) { if (d < -6) on = false; return; } live = true; el.style.transition = 'none'; }
+    e.preventDefault();
+    dy = Math.max(0, d - 6);
+    el.style.transform = `translateY(${dy}px)`;
+  }, { passive: false });
+  const end = () => {
+    if (!live) { on = false; return; }
+    on = live = false;
+    const fast = dy / Math.max(1, performance.now() - t0) > 0.5;
+    el.style.transition = '';
+    if (dy > Math.min(120, el.offsetHeight * 0.25) || (fast && dy > 30)) close();
+    requestAnimationFrame(() => { el.style.transform = ''; });
+  };
+  el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+});
+$('bgOpen').addEventListener('click', () => { openPicker(true); const sel = $('bgs').querySelector('[aria-pressed=true]'); $('pk').scrollTop = sel ? Math.max(0, sel.offsetTop - 120) : 0; });
+$('pkDone').addEventListener('click', () => openPicker(false));
+drawPicker();
+const bgEl = $('bg');
+function applyPal(b) {
+  const p = PAL[b] || PAL[''], r = document.documentElement.style;
+  r.setProperty('--card', `light-dark(${p[0]},${p[1]})`);
+  r.setProperty('--acc', p[2]); r.setProperty('--accInk', p[3]); r.setProperty('--bg', p[4]);
+}
+// Phone bars (status bar / navigation bar) take their colour from the background:
+// the top of the photo (with the same gentle shade the app puts over it), or teal for the plain theme.
+let barImg = null;
+function isNight() {
+  let m = 'auto'; try { m = mode; } catch(e) {}
+  return m === 'night' || (m === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+}
+function setBars() {
+  const meta = document.querySelector('meta[name=theme-color]'); if (!meta) return;
+  const night = isNight();
+  if (!bgChoice || !barImg) { meta.content = night ? '#082a33' : '#0f4c5c'; return; }
+  try {
+    const W = 24, H = 36, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d'), iw = barImg.naturalWidth, ih = barImg.naturalHeight;
+    const sc = Math.max(innerWidth / iw, innerHeight / ih), sw = innerWidth / sc, sh = innerHeight / sc;
+    g.drawImage(barImg, (iw - sw) / 2, (ih - sh) / 2, sw, sh, 0, 0, W, H);
+    const avg = (y0, y1, shade) => { const d = g.getImageData(0, y0, W, y1 - y0).data; let r = 0, gg = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; n++; }
+      return '#' + [r, gg, b].map(v => Math.round(v / n * (1 - shade)).toString(16).padStart(2, '0')).join(''); };
+    meta.content = avg(0, 2, night ? .6 : .42);
+  } catch(e) {}
+}
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', setBars); } catch(e) {}
+// Each choice gets a ticket; a photo that finishes loading after a newer choice is ignored.
+let bgTicket = 0;
+function applyBg(b, instant) {
+  const tk = ++bgTicket;
+  applyPal(b);
+  document.body.classList.toggle('has-bg', !!b);
+  if (!b) { bgEl.classList.remove('on'); barImg = null; setBars(); return; }
+  const src = srcFor(b);
+  const show = () => {
+    if (tk !== bgTicket) return;
+    bgEl.style.backgroundImage = `url("${src}")`;
+    requestAnimationFrame(() => requestAnimationFrame(() => { if (tk === bgTicket) bgEl.classList.add('on'); }));
+  };
+  const img = new Image();
+  img.onload = () => {
+    if (tk !== bgTicket) return;
+    barImg = img; setBars();
+    if (instant || !bgEl.classList.contains('on')) show();
+    else { bgEl.classList.remove('on'); setTimeout(show, 450); }
+  };
+  img.src = src;
+}
+function choose(b) {
+  bgChoice = b;
+  for (const x of $('bgs').children) x.setAttribute('aria-pressed', x.dataset.bg === b);
+  updThumb();
+  try { localStorage.setItem('duaBg', b); } catch(e) {}
+  applyBg(b);
+}
+$('bgs').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  if (btn.id === 'addBg') { $('bgFile').click(); return; }
+  choose(btn.dataset.bg);
+});
+
+// Work out matching colours from the photo: its most colourful common hue becomes the accent.
+function hsl(h, s, l) {
+  s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l);
+  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+  return '#' + [f(0), f(8), f(4)].map(v => Math.round(v * 255).toString(16).padStart(2, '0')).join('');
+}
+function lum(hex) {
+  const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * c[0] + .7152 * c[1] + .0722 * c[2];
+}
+function paletteFrom(cv) {
+  const t = document.createElement('canvas'); t.width = 48; t.height = 48;
+  const g = t.getContext('2d'); g.drawImage(cv, 0, 0, 48, 48);
+  const d = g.getImageData(0, 0, 48, 48).data;
+  const bins = new Array(36).fill(0); let R = 0, G = 0, B = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const r = d[i] / 255, gg = d[i + 1] / 255, b = d[i + 2] / 255;
+    R += d[i]; G += d[i + 1]; B += d[i + 2]; n++;
+    const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, c = mx - mn;
+    if (c < .08 || l < .12 || l > .92) continue;
+    let h = mx === r ? ((gg - b) / c) % 6 : mx === gg ? (b - r) / c + 2 : (r - gg) / c + 4;
+    h = (h * 60 + 360) % 360;
+    bins[Math.floor(h / 10)] += c / (1 - Math.abs(2 * l - 1) + 1e-6);
+  }
+  let best = 0; for (let i = 1; i < 36; i++) if (bins[i] > bins[best]) best = i;
+  const colourful = bins[best] > 3, hue = best * 10 + 5;
+  const acc = colourful ? hsl(hue, 62, 60) : '#c9ab72';
+  const ink = lum(acc) > .28 ? '#24170c' : '#ffffff';
+  const base = '#' + [R, G, B].map(v => Math.round(v / n).toString(16).padStart(2, '0')).join('');
+  return colourful ? [hsl(hue, 45, 97.5), hsl(hue, 22, 15), acc, ink, base] : ['#fbfaf8', '#202428', acc, ink, base];
+}
+const fileIn = document.createElement('input');
+fileIn.type = 'file'; fileIn.accept = 'image/*'; fileIn.id = 'bgFile'; fileIn.hidden = true;
+document.body.appendChild(fileIn);
+fileIn.addEventListener('change', () => {
+  const f = fileIn.files && fileIn.files[0]; if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    const sc = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement('canvas');
+    cv.width = Math.round(img.naturalWidth * sc); cv.height = Math.round(img.naturalHeight * sc);
+    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+    URL.revokeObjectURL(url);
+    custom = { src: cv.toDataURL('image/jpeg', .8), pal: paletteFrom(cv) };
+    PAL.custom = custom.pal;
+    let kept = true;
+    try { localStorage.setItem('duaBgCustom', JSON.stringify(custom)); } catch(e) { kept = false; }
+    bgChoice = 'custom'; drawPicker(); choose('custom');
+    toast(t(kept ? 'photoSet' : 'photoBig'), true);
+    fileIn.value = '';
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast(t('photoErr'), true); fileIn.value = ''; };
+  img.src = url;
+});
+applyBg(bgChoice, true);
+
+// Text sizes (Arabic and English separately)
+const sizes = { ar: 20, en: 15 };
+try { const z = JSON.parse(localStorage.getItem('duaSizes')); if (z) Object.assign(sizes, z); } catch(e) {}
+function applySizes() {
+  const r = document.documentElement.style;
+  r.setProperty('--arS', sizes.ar + 'px'); r.setProperty('--enS', sizes.en + 'px');
+  $('arSize').value = sizes.ar; $('enSize').value = sizes.en;
+  $('arOut').textContent = sizes.ar === 20 ? t('default') : num(sizes.ar);
+  $('enOut').textContent = sizes.en === 15 ? t('default') : num(sizes.en);
+  $('arPv').style.fontSize = sizes.ar + 'px'; $('enPv').style.fontSize = sizes.en + 'px';
+}
+for (const [id, k] of [['arSize', 'ar'], ['enSize', 'en']])
+  $(id).addEventListener('input', e => { sizes[k] = +e.target.value; applySizes(); try { localStorage.setItem('duaSizes', JSON.stringify(sizes)); } catch(e) {} });
+applySizes();
+
+// Back to top: appears once you've scrolled down a bit
+const topBtn = $('top');
+let topOn = false;
+addEventListener('scroll', () => { const on = scrollY > 500; if (on !== topOn) { topOn = on; topBtn.classList.toggle('show', on); } }, { passive: true });
+topBtn.addEventListener('click', () => scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }));
+
+
+// ===== While reciting: keep the screen awake, gentle buzz on taps =====
+let keepOn = true, buzz = true;
+try { keepOn = localStorage.getItem('duaAwake') !== '0'; buzz = localStorage.getItem('duaBuzz') !== '0'; } catch(e) {}
+const canWake = 'wakeLock' in navigator, canBuzz = 'vibrate' in navigator;
+$('awakeSw').hidden = !canWake; $('buzzSw').hidden = !canBuzz; $('recRow').hidden = !canWake && !canBuzz;
+let lock = null;
+async function wake() {
+  if (!keepOn || !canWake || lock || document.visibilityState !== 'visible') return;
+  try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch(e) {}
+}
+function sleepOK() { if (lock) { try { lock.release(); } catch(e) {} lock = null; } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+addEventListener('pointerdown', wake, { passive: true });
+wake();
+function tapBuzz(final) { if (!buzz || !canBuzz) return; try { navigator.vibrate(final ? [12, 70, 20] : 8); } catch(e) {} }
+function syncRec() { $('awakeSw').setAttribute('aria-checked', keepOn); $('buzzSw').setAttribute('aria-checked', buzz); }
+syncRec();
+$('awakeSw').addEventListener('click', () => { keepOn = !keepOn; syncRec(); try { localStorage.setItem('duaAwake', keepOn ? '1' : '0'); } catch(e) {} keepOn ? wake() : sleepOK(); });
+$('buzzSw').addEventListener('click', () => { buzz = !buzz; syncRec(); try { localStorage.setItem('duaBuzz', buzz ? '1' : '0'); } catch(e) {} if (buzz) tapBuzz(); });
+
+// ===== Backup and restore (copy a line of text; paste it back on another phone) =====
+const BK_KEYS = ['duaShowTr', 'duaShowEn', 'duaShowRef', 'duaShowVir', 'duaMode', 'duaSizes', 'duaBg', 'duaBgCustom', 'duaMine', 'duaLang', 'duaAwake', 'duaBuzz'];
+const b64 = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return btoa(s); };
+const unb64 = str => new TextDecoder().decode(Uint8Array.from(atob(str), c => c.charCodeAt(0)));
+function makeBackup() {
+  const o = {}; try { for (const k of BK_KEYS) { const v = localStorage.getItem(k); if (v !== null) o[k] = v; } } catch(e) {}
+  if (!o.duaMine) o.duaMine = JSON.stringify(mine);
+  return 'DUAS1:' + b64(JSON.stringify(o));
+}
+const bkArea = $('bkArea'), bkText = $('bkText'), bkMsg = $('bkMsg');
+$('bkCopy').addEventListener('click', async () => {
+  const code = makeBackup();
+  try { await navigator.clipboard.writeText(code); bkArea.hidden = true; $('bkOpen').setAttribute('aria-expanded', false); toast(t('bkCopied'), true); }
+  catch(e) { bkArea.hidden = false; $('bkGo').hidden = true; bkMsg.textContent = t('bkManual'); bkText.value = code; bkText.readOnly = true; bkText.focus(); bkText.select(); }
+});
+$('bkOpen').addEventListener('click', () => {
+  const open = bkArea.hidden || bkText.readOnly;
+  bkArea.hidden = !open; $('bkOpen').setAttribute('aria-expanded', open);
+  if (open) { $('bkGo').hidden = false; bkText.readOnly = false; bkText.value = ''; bkMsg.textContent = t('bkPaste'); bkText.focus(); }
+});
+$('bkGo').addEventListener('click', () => {
+  let o = null;
+  try { const v = bkText.value.trim(); if (v.startsWith('DUAS1:')) o = JSON.parse(unb64(v.slice(6))); } catch(e) {}
+  if (!o || typeof o !== 'object') { bkMsg.textContent = t('bkBad'); return; }
+  try { for (const k of BK_KEYS) { if (typeof o[k] === 'string') localStorage.setItem(k, o[k]); } } catch(e) { bkMsg.textContent = t('photoBig'); return; }
+  location.reload();
+});
+
+// Day / night
+let mode = 'auto';
+try { mode = localStorage.getItem('duaMode') || 'auto'; } catch(e) {}
+function applyMode() {
+  if (mode === 'auto') document.documentElement.removeAttribute('data-mode');
+  else document.documentElement.setAttribute('data-mode', mode);
+  for (const x of $('mode').children) x.setAttribute('aria-pressed', x.dataset.m === mode);
+  setBars();
+}
+$('mode').addEventListener('click', e => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  mode = btn.dataset.m; try { localStorage.setItem('duaMode', mode); } catch(e) {}
+  applyMode();
+});
+applyMode();
+
+// Restore defaults (tap twice so it can't happen by accident). Progress is kept.
+let resetT;
+$('reset').addEventListener('click', e => {
+  const btn = e.currentTarget;
+  if (!btn.classList.contains('sure')) {
+    btn.classList.add('sure'); btn.textContent = t('resetSure');
+    clearTimeout(resetT); resetT = setTimeout(() => { btn.classList.remove('sure'); btn.textContent = t('reset'); }, 3500);
+    return;
+  }
+  clearTimeout(resetT); btn.classList.remove('sure'); btn.textContent = t('resetDone');
+  setTimeout(() => { btn.textContent = t('reset'); }, 2000);
+  try { for (const k of ['duaShowTr', 'duaShowEn', 'duaShowRef', 'duaShowVir', 'duaMode', 'duaSizes', 'duaBg', 'duaAwake', 'duaBuzz']) localStorage.removeItem(k); } catch(e) {}
+  showTr = false; showRef = false; showEn = true; showVir = true; $('virSwitch').setAttribute('aria-checked', true); sw.setAttribute('aria-checked', false); rs.setAttribute('aria-checked', false); $('enSwitch').setAttribute('aria-checked', true);
+  mode = 'auto'; applyMode();
+  keepOn = true; buzz = true; syncRec(); wake();
+  sizes.ar = 20; sizes.en = 15; applySizes();
+  choose('');
+  setTimeout(() => switchTo(tab), 250);
+});
+
+$('lang').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.dataset.lang === lang) return;
+  lang = b.dataset.lang; try { localStorage.setItem('duaLang', lang); } catch(e) {}
+  applyLang(); applySizes(); render();
+});
+const es = $('enSwitch');
+es.setAttribute('aria-checked', showEn);
+es.addEventListener('click', () => {
+  showEn = !showEn; es.setAttribute('aria-checked', showEn);
+  try { localStorage.setItem('duaShowEn', showEn ? '1' : '0'); } catch(e) {}
+  setTimeout(() => switchTo(tab), 250);
+});
+applyLang();
+
+const rs = $('refSwitch');
+rs.setAttribute('aria-checked', showRef);
+rs.addEventListener('click', () => {
+  showRef = !showRef; rs.setAttribute('aria-checked', showRef);
+  try { localStorage.setItem('duaShowRef', showRef ? '1' : '0'); } catch(e) {}
+  setTimeout(() => switchTo(tab), 250);
+});
+
+const vs = $('virSwitch');
+vs.setAttribute('aria-checked', showVir);
+vs.addEventListener('click', () => {
+  showVir = !showVir; vs.setAttribute('aria-checked', showVir);
+  try { localStorage.setItem('duaShowVir', showVir ? '1' : '0'); } catch(e) {}
+  setTimeout(() => switchTo(tab), 250);
+});
+
+render();
+
+// Offline support (only takes effect when the app runs from its own website)
+try { if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch(e) {}
+}
+</script>
+</body>
+</html>
